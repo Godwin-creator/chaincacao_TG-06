@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChainCacao — Modélisation UML & MERISE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold:#c8922a; --gold-light:#e8b86d; --gold-dark:#a67620; }
+        * { font-family:'Inter',sans-serif; }
+        h1,h2,h3,h4 { font-family:'Poppins',sans-serif; }
+
+        /* Hero */
+        .page-hero { background:linear-gradient(135deg,#1a1a2e 0%,#2d1b00 50%,#1f2937 100%);
+            padding:64px 24px 52px; color:white; position:relative; overflow:hidden; }
+        .page-hero::before { content:""; position:absolute; inset:0;
+            background:url('https://images.unsplash.com/photo-1606312619070-d48b8c9cb0f4?w=1200&q=50') center/cover;
+            opacity:.1; }
+
+        /* Tabs */
+        .tab-bar { position:sticky; top:68px; z-index:40;
+            background:rgba(255,255,255,.97); backdrop-filter:blur(10px);
+            border-bottom:1px solid #e5e7eb; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+        .tab-btn { padding:14px 20px; border-bottom:3px solid transparent;
+            cursor:pointer; font-weight:600; font-size:.875rem; color:#6b7280;
+            white-space:nowrap; transition:color .2s,border-color .2s;
+            background:none; border-top:none; border-left:none; border-right:none; }
+        .tab-btn:hover { color:var(--gold); }
+        .tab-btn.active { color:var(--gold); border-bottom-color:var(--gold); }
+        .tab-content { display:none; }
+        .tab-content.active { display:block; }
+
+        /* Section badge */
+        .s-badge { display:inline-flex; align-items:center; gap:7px;
+            font-size:.7rem; font-weight:700; letter-spacing:.06em;
+            text-transform:uppercase; padding:6px 16px; border-radius:100px; margin-bottom:14px; }
+        .s-divider { width:48px; height:4px; border-radius:2px;
+            background:var(--gold); margin:12px auto 0; }
+
+        /* Reveal */
+        .reveal { opacity:0; transform:translateY(20px);
+            transition:opacity .65s cubic-bezier(.2,.8,.2,1),transform .65s cubic-bezier(.2,.8,.2,1); }
+        .reveal.visible { opacity:1; transform:translateY(0); }
+
+        /* Diagram wrap */
+        .diagram-wrap { background:#fafaf9; border:1px solid #e5e7eb;
+            border-radius:16px; padding:20px; overflow-x:auto; margin-bottom:24px; }
+        .diagram-wrap svg { display:block; margin:0 auto; max-width:100%; height:auto; }
+
+        /* Info cards */
+        .info-card { border-radius:14px; padding:22px 24px; border-left:4px solid; }
+
+        /* Schema cards */
+        .schema-card { border-radius:14px; overflow:hidden; border:1px solid #e5e7eb;
+            box-shadow:0 2px 8px rgba(0,0,0,.04); }
+        .schema-card .card-head { padding:12px 20px; display:flex; align-items:center; gap:10px; }
+        .schema-field { display:grid; grid-template-columns:170px 1fr auto;
+            gap:8px; padding:9px 20px; font-size:.8125rem;
+            border-top:1px solid #f3f4f6; align-items:center; }
+        .schema-field:hover { background:#fafaf9; }
+        .field-name { font-weight:600; color:#111827; font-family:'JetBrains Mono',monospace; font-size:.75rem; }
+        .field-type { color:#6b7280; font-family:'JetBrains Mono',monospace; font-size:.75rem; }
+        .badge-pk { background:#fef3c7; color:#92400e; font-size:.65rem;
+            font-weight:700; padding:2px 8px; border-radius:100px; white-space:nowrap; }
+        .badge-fk { background:#dbeafe; color:#1e40af; font-size:.65rem;
+            font-weight:700; padding:2px 8px; border-radius:100px; white-space:nowrap; }
+        .badge-nn { background:#f0fdf4; color:#166534; font-size:.65rem;
+            font-weight:700; padding:2px 8px; border-radius:100px; white-space:nowrap; }
+
+        /* SQL block */
+        .sql-block { background:#0f172a; color:#e2e8f0; border-radius:0 0 14px 14px;
+            padding:18px 22px; overflow-x:auto; font-family:'JetBrains Mono',monospace;
+            font-size:.78rem; line-height:1.75; }
+        .kw  { color:#93c5fd; }
+        .ty  { color:#86efac; }
+        .st  { color:#fbbf24; }
+
+        /* Sequence block */
+        .seq-step { border-radius:10px; padding:12px 18px; margin-bottom:10px;
+            display:flex; align-items:flex-start; gap:12px; border:1px solid; }
+        .seq-num { width:28px; height:28px; border-radius:50%; display:flex;
+            align-items:center; justify-content:center; font-weight:800;
+            font-size:.8rem; flex-shrink:0; font-family:'Poppins',sans-serif; }
+
+        /* EUDR table */
+        .eudr-table { width:100%; border-collapse:collapse; }
+        .eudr-table th { background:#1f2937; color:white; padding:11px 16px;
+            font-size:.8rem; text-align:left; font-weight:600; }
+        .eudr-table td { padding:11px 16px; font-size:.8rem;
+            border-bottom:1px solid #f3f4f6; vertical-align:middle; }
+        .eudr-table tr:hover td { background:#fafaf9; }
+
+        @media(prefers-reduced-motion:reduce){.reveal{transition:none;}}
+    </style>
+</head>
+<body class="bg-gray-50" data-page="uml">
+
+    <!-- HERO -->
+    <section class="page-hero">
+        <div style="position:relative;z-index:1;max-width:900px;margin:0 auto;text-align:center;">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6"
+                 style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:100px;font-size:.8rem;font-weight:600;">
+                <i class="fas fa-project-diagram text-amber-300 text-xs"></i>
+                Modélisation — Phase 1 · Présélection
+            </div>
+            <h1 style="font-size:clamp(1.8rem,4vw,2.75rem);font-weight:800;margin-bottom:12px;line-height:1.2;">
+                Modélisation UML &amp; MERISE
+            </h1>
+            <p style="color:rgba(255,255,255,.75);font-size:1rem;max-width:600px;margin:0 auto 28px;line-height:1.7;">
+                Diagrammes de cas d'utilisation, séquence, MCD et MLD — fondations techniques de ChainCacao.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+                <span style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:7px 16px;border-radius:8px;font-size:.8rem;font-weight:600;"><i class="fas fa-user-friends text-amber-300 mr-1"></i>Use Cases</span>
+                <span style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:7px 16px;border-radius:8px;font-size:.8rem;font-weight:600;"><i class="fas fa-stream text-blue-300 mr-1"></i>Séquence</span>
+                <span style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:7px 16px;border-radius:8px;font-size:.8rem;font-weight:600;"><i class="fas fa-sitemap text-green-300 mr-1"></i>MCD</span>
+                <span style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:7px 16px;border-radius:8px;font-size:.8rem;font-weight:600;"><i class="fas fa-table text-purple-300 mr-1"></i>MLD/SQL</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB BAR -->
+    <div class="tab-bar">
+        <div class="max-w-7xl mx-auto px-6 flex overflow-x-auto">
+            <button class="tab-btn active" onclick="switchTab('uml-usecase',this)"><i class="fas fa-user-friends mr-1"></i>1. Use Cases</button>
+            <button class="tab-btn" onclick="switchTab('uml-sequence',this)"><i class="fas fa-stream mr-1"></i>2. Séquence</button>
+            <button class="tab-btn" onclick="switchTab('merise-mcd',this)"><i class="fas fa-sitemap mr-1"></i>3. MCD</button>
+            <button class="tab-btn" onclick="switchTab('merise-mld',this)"><i class="fas fa-table mr-1"></i>4. MLD / SQL</button>
+            <button class="tab-btn" onclick="switchTab('synthesis',this)"><i class="fas fa-lightbulb mr-1"></i>5. Synthèse</button>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+
+        <!-- ══ TAB 1 : USE CASES ══ -->
+        <div id="uml-usecase" class="tab-content active reveal">
+            <div class="text-center mb-10">
+                <span class="s-badge text-amber-700 bg-amber-50 border border-amber-100"><i class="fas fa-user-friends"></i> UML — Use Cases</span>
+                <h2 class="text-3xl font-bold text-gray-900 mb-3">Diagramme de Cas d'Utilisation</h2>
+                <div class="s-divider"></div>
+                <p class="text-gray-500 mt-5 max-w-2xl mx-auto">4 acteurs, 5 cas d'utilisation, 1 système blockchain.</p>
+            </div>
+
+            <div class="diagram-wrap">
+                <svg viewBox="0 0 860 540" xmlns="http://www.w3.org/2000/svg" style="min-width:580px;">
+                    <defs>
+                        <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+                            <polygon points="0 0,8 3,0 6" fill="#9ca3af"/>
+                        </marker>
+                    </defs>
+
+                    <!-- System boundary -->
+                    <rect x="230" y="50" width="400" height="440" rx="14" fill="none" stroke="#c8922a" stroke-width="2" stroke-dasharray="9,4"/>
+                    <text x="430" y="76" font-size="12" font-weight="700" text-anchor="middle" fill="#c8922a" font-family="Poppins,sans-serif">« ChainCacao System »</text>
+
+                    <!-- UC ellipses -->
+                    <ellipse cx="430" cy="140" rx="100" ry="32" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+                    <text x="430" y="136" font-size="11" font-weight="600" text-anchor="middle" fill="#1f2937">Enregistrer Lot</text>
+                    <text x="430" y="151" font-size="9" text-anchor="middle" fill="#6b7280">GPS · poids · espèce · timestamp</text>
+
+                    <ellipse cx="430" cy="220" rx="100" ry="32" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+                    <text x="430" y="216" font-size="11" font-weight="600" text-anchor="middle" fill="#1f2937">Transférer Lot</text>
+                    <text x="430" y="231" font-size="9" text-anchor="middle" fill="#6b7280">ferme → coopérative → export</text>
+
+                    <ellipse cx="430" cy="300" rx="100" ry="32" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+                    <text x="430" y="296" font-size="11" font-weight="600" text-anchor="middle" fill="#1f2937">Certifier Lot</text>
+                    <text x="430" y="311" font-size="9" text-anchor="middle" fill="#6b7280">Bio · Fairtrade · audit terrain</text>
+
+                    <ellipse cx="430" cy="380" rx="100" ry="32" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
+                    <text x="430" y="376" font-size="11" font-weight="600" text-anchor="middle" fill="#1f2937">Générer Preuve EUDR</text>
+                    <text x="430" y="391" font-size="9" text-anchor="middle" fill="#6b7280">QR code · certificat PDF</text>
+
+                    <ellipse cx="430" cy="458" rx="100" ry="32" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+                    <text x="430" y="454" font-size="11" font-weight="600" text-anchor="middle" fill="#1f2937">Consulter Historique</text>
+                    <text x="430" y="469" font-size="9" text-anchor="middle" fill="#6b7280">scan QR → blockchain</text>
+
+                    <!-- Acteur Agriculteur (gauche) -->
+                    <circle cx="80" cy="138" r="14" fill="#fef3c7" stroke="#c8922a" stroke-width="2"/>
+                    <line x1="80" y1="152" x2="80" y2="184" stroke="#c8922a" stroke-width="2"/>
+                    <line x1="62" y1="168" x2="98" y2="168" stroke="#c8922a" stroke-width="2"/>
+                    <line x1="80" y1="184" x2="64" y2="204" stroke="#c8922a" stroke-width="2"/>
+                    <line x1="80" y1="184" x2="96" y2="204" stroke="#c8922a" stroke-width="2"/>
+                    <text x="80" y="222" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1f2937">Agriculteur</text>
+                    <line x1="174" y1="140" x2="328" y2="140" stroke="#9ca3af" stroke-width="1.5" marker-end="url(#arr)"/>
+
+                    <!-- Acteur Coopérative (gauche bas) -->
+                    <circle cx="80" cy="290" r="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="80" y1="304" x2="80" y2="336" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="62" y1="320" x2="98" y2="320" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="80" y1="336" x2="64" y2="356" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="80" y1="336" x2="96" y2="356" stroke="#2563eb" stroke-width="2"/>
+                    <text x="80" y="374" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1f2937">Coopérative</text>
+                    <line x1="174" y1="290" x2="328" y2="225" stroke="#9ca3af" stroke-width="1.5" marker-end="url(#arr)"/>
+                    <line x1="174" y1="305" x2="328" y2="300" stroke="#9ca3af" stroke-width="1.5" marker-end="url(#arr)"/>
+
+                    <!-- Acteur Certificateur (droite haut) -->
+                    <circle cx="780" cy="220" r="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+                    <line x1="780" y1="234" x2="780" y2="266" stroke="#16a34a" stroke-width="2"/>
+                    <line x1="762" y1="250" x2="798" y2="250" stroke="#16a34a" stroke-width="2"/>
+                    <line x1="780" y1="266" x2="764" y2="286" stroke="#16a34a" stroke-width="2"/>
+                    <line x1="780" y1="266" x2="796" y2="286" stroke="#16a34a" stroke-width="2"/>
+                    <text x="780" y="304" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1f2937">Certificateur</text>
+                    <line x1="686" y1="300" x2="764" y2="240" stroke="#9ca3af" stroke-width="1.5" marker-end="url(#arr)"/>
+
+                    <!-- Acteur Exportateur (droite bas) -->
+                    <circle cx="780" cy="400" r="14" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+                    <line x1="780" y1="414" x2="780" y2="446" stroke="#7c3aed" stroke-width="2"/>
+                    <line x1="762" y1="430" x2="798" y2="430" stroke="#7c3aed" stroke-width="2"/>
+                    <line x1="780" y1="446" x2="764" y2="466" stroke="#7c3aed" stroke-width="2"/>
+                    <line x1="780" y1="446" x2="796" y2="466" stroke="#7c3aed" stroke-width="2"/>
+                    <text x="780" y="484" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1f2937">Exportateur</text>
+                    <line x1="686" y1="380" x2="764" y2="400" stroke="#9ca3af" stroke-width="1.5" marker-end="url(#arr)"/>
+                    <line x1="686" y1="458" x2="764" y2="445" stroke="#9ca3af" stroke-width="1.5" marker-end="url(#arr)"/>
+
+                    <!-- Tous accèdent historique (dashed) -->
+                    <line x1="174" y1="374" x2="328" y2="456" stroke="#d1d5db" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+                    <line x1="764" y1="484" x2="534" y2="472" stroke="#d1d5db" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+
+                    <!-- Légende -->
+                    <line x1="240" y1="516" x2="270" y2="516" stroke="#9ca3af" stroke-width="1.5" marker-end="url(#arr)"/>
+                    <text x="278" y="520" font-size="9.5" fill="#6b7280">Association directe</text>
+                    <line x1="380" y1="516" x2="410" y2="516" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+                    <text x="418" y="520" font-size="9.5" fill="#6b7280">Association tous acteurs</text>
+                </svg>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="info-card" style="background:#fffbeb;border-color:#f59e0b;">
+                    <h3 class="font-bold text-amber-900 mb-3"><i class="fas fa-users text-amber-500 mr-2"></i>Use Cases par acteur</h3>
+                    <ul class="space-y-2 text-sm text-amber-800">
+                        <li><strong>👨‍🌾 Agriculteur :</strong> Enregistrer lot (GPS, poids, espèce)</li>
+                        <li><strong>🏢 Coopérative :</strong> Transférer + Certifier (Bio/Fairtrade)</li>
+                        <li><strong>✅ Certificateur :</strong> Certifier + audit terrain + signature</li>
+                        <li><strong>🚢 Exportateur :</strong> Générer preuve EUDR + QR code</li>
+                        <li><strong>🌐 Tous :</strong> Consulter historique via QR → blockchain</li>
+                    </ul>
+                </div>
+                <div class="info-card" style="background:#f0fdf4;border-color:#22c55e;">
+                    <h3 class="font-bold text-green-900 mb-3"><i class="fas fa-link text-green-500 mr-2"></i>Smart contracts associés</h3>
+                    <ul class="space-y-2 text-sm text-green-800">
+                        <li>📦 <code class="bg-green-100 px-1.5 py-0.5 rounded text-xs">createBatch()</code> → UC Enregistrer</li>
+                        <li>🔄 <code class="bg-green-100 px-1.5 py-0.5 rounded text-xs">transferBatch()</code> → UC Transférer</li>
+                        <li>✅ <code class="bg-green-100 px-1.5 py-0.5 rounded text-xs">certifyBatch()</code> → UC Certifier</li>
+                        <li>📄 <code class="bg-green-100 px-1.5 py-0.5 rounded text-xs">generateEUDRProof()</code> → UC Preuve</li>
+                        <li>🔍 <code class="bg-green-100 px-1.5 py-0.5 rounded text-xs">getBatchHistory()</code> → UC Consulter</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ TAB 2 : SÉQUENCE ══ -->
+        <div id="uml-sequence" class="tab-content reveal">
+            <div class="text-center mb-10">
+                <span class="s-badge text-blue-700 bg-blue-50 border border-blue-100"><i class="fas fa-stream"></i> UML — Séquence</span>
+                <h2 class="text-3xl font-bold text-gray-900 mb-3">Diagramme de Séquence</h2>
+                <div class="s-divider"></div>
+                <p class="text-gray-500 mt-5 max-w-2xl mx-auto">Flux complet d'un lot — de la ferme togolaise à la douane européenne.</p>
+            </div>
+
+            <!-- Acteurs header fixe -->
+            <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm mb-8">
+                <div class="grid border-b border-gray-200" style="grid-template-columns:repeat(5,1fr);">
+                    <div class="p-4 text-center border-r border-gray-100" style="background:#fef9c3;"><div class="text-xl mb-1">👨‍🌾</div><p class="font-bold text-xs">Agriculteur</p></div>
+                    <div class="p-4 text-center border-r border-gray-100" style="background:#dbeafe;"><div class="text-xl mb-1">🏢</div><p class="font-bold text-xs">Coopérative</p></div>
+                    <div class="p-4 text-center border-r border-gray-100" style="background:#1f2937;"><div class="text-xl mb-1">🔗</div><p class="font-bold text-xs text-white">Blockchain</p></div>
+                    <div class="p-4 text-center border-r border-gray-100" style="background:#dcfce7;"><div class="text-xl mb-1">✅</div><p class="font-bold text-xs">Certificateur</p></div>
+                    <div class="p-4 text-center" style="background:#f3e8ff;"><div class="text-xl mb-1">🚢</div><p class="font-bold text-xs">Exportateur</p></div>
+                </div>
+                <div class="p-6 space-y-3">
+                    <div class="seq-step" style="background:#fffbeb;border-color:#fde68a;">
+                        <div class="seq-num" style="background:#f59e0b;">1</div>
+                        <div>
+                            <div class="text-xs font-bold text-amber-700 mb-1">AGRICULTEUR → BLOCKCHAIN</div>
+                            <code class="text-sm font-semibold text-gray-900">createBatch(gpsLat, gpsLng, weight_kg, species)</code>
+                            <div class="text-xs text-gray-500 mt-1">Lot créé avec coordonnées GPS immuables · retourne <code>batchID</code> + hash SHA-256</div>
+                        </div>
+                    </div>
+                    <div class="seq-step" style="background:#eff6ff;border-color:#bfdbfe;">
+                        <div class="seq-num" style="background:#3b82f6;">2</div>
+                        <div>
+                            <div class="text-xs font-bold text-blue-700 mb-1">BLOCKCHAIN → COOPÉRATIVE</div>
+                            <code class="text-sm font-semibold text-gray-900">Event: BatchCreated(batchID, hash, timestamp)</code>
+                            <div class="text-xs text-gray-500 mt-1">Événement émis · notification coopérative · enregistrement immuable ✓</div>
+                        </div>
+                    </div>
+                    <div class="seq-step" style="background:#eef2ff;border-color:#c7d2fe;">
+                        <div class="seq-num" style="background:#6366f1;">3</div>
+                        <div>
+                            <div class="text-xs font-bold text-indigo-700 mb-1">COOPÉRATIVE → BLOCKCHAIN</div>
+                            <code class="text-sm font-semibold text-gray-900">transferBatch(batchID, coopID) + qualityTest(pH, moisture)</code>
+                            <div class="text-xs text-gray-500 mt-1">Transfert enregistré · tests qualité ajoutés · poids vérifié</div>
+                        </div>
+                    </div>
+                    <div class="seq-step" style="background:#f0fdf4;border-color:#bbf7d0;">
+                        <div class="seq-num" style="background:#22c55e;">4</div>
+                        <div>
+                            <div class="text-xs font-bold text-green-700 mb-1">COOPÉRATIVE → BLOCKCHAIN</div>
+                            <code class="text-sm font-semibold text-gray-900">certifyBatch(batchID, ["Bio", "Fairtrade"])</code>
+                            <div class="text-xs text-gray-500 mt-1">Certifications Bio + Fairtrade enregistrées sur chaîne</div>
+                        </div>
+                    </div>
+                    <div class="seq-step" style="background:#f0fdfa;border-color:#99f6e4;">
+                        <div class="seq-num" style="background:#14b8a6;">5</div>
+                        <div>
+                            <div class="text-xs font-bold text-teal-700 mb-1">CERTIFICATEUR → AUDIT</div>
+                            <code class="text-sm font-semibold text-gray-900">auditBatch(batchID, photos[], satelliteCheck)</code>
+                            <div class="text-xs text-gray-500 mt-1">Vérification déforestation via satellite · coordonnées GPS validées</div>
+                        </div>
+                    </div>
+                    <div class="seq-step" style="background:#ecfdf5;border-color:#6ee7b7;">
+                        <div class="seq-num" style="background:#059669;">6</div>
+                        <div>
+                            <div class="text-xs font-bold text-emerald-700 mb-1">CERTIFICATEUR → BLOCKCHAIN</div>
+                            <code class="text-sm font-semibold text-gray-900">signBatch(batchID, digitalSignature, certType)</code>
+                            <div class="text-xs text-gray-500 mt-1">Signature numérique enregistrée · preuve légale immuable ✓</div>
+                        </div>
+                    </div>
+                    <div class="seq-step" style="background:#faf5ff;border-color:#ddd6fe;">
+                        <div class="seq-num" style="background:#7c3aed;">7</div>
+                        <div>
+                            <div class="text-xs font-bold text-violet-700 mb-1">EXPORTATEUR → BLOCKCHAIN</div>
+                            <code class="text-sm font-semibold text-gray-900">generateEUDRProof(batchID) → QR + PDF</code>
+                            <div class="text-xs text-gray-500 mt-1">Preuve EUDR générée · QR code unique · prêt pour douane UE 🏁</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="info-card" style="background:#f0fdf4;border-color:#22c55e;">
+                    <h3 class="font-bold text-green-900 mb-3"><i class="fas fa-check-circle text-green-500 mr-2"></i>7 étapes — flux complet</h3>
+                    <ol class="space-y-1.5 text-sm text-green-800">
+                        <li><strong>1.</strong> Agriculteur crée le lot (GPS immédiat)</li>
+                        <li><strong>2.</strong> Blockchain confirme + hash permanent</li>
+                        <li><strong>3.</strong> Coopérative reçoit et teste la qualité</li>
+                        <li><strong>4.</strong> Coopérative certifie Bio/Fairtrade</li>
+                        <li><strong>5.</strong> Certificateur audite terrain (déforestation)</li>
+                        <li><strong>6.</strong> Signature numérique sur blockchain</li>
+                        <li><strong>7.</strong> Exportateur génère preuve EUDR + QR</li>
+                    </ol>
+                </div>
+                <div class="info-card" style="background:#fffbeb;border-color:#f59e0b;">
+                    <h3 class="font-bold text-amber-900 mb-3"><i class="fas fa-link text-amber-500 mr-2"></i>Blockchain à chaque étape</h3>
+                    <ul class="space-y-1.5 text-sm text-amber-800">
+                        <li>🔐 Chaque fonction = transaction immuable</li>
+                        <li>📍 Hash GPS enregistré dès l'étape 1</li>
+                        <li>🔄 Transferts entre acteurs tracés</li>
+                        <li>✍️ Signatures numériques vérifiables</li>
+                        <li>📱 QR → lien vers historique complet</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ TAB 3 : MCD ══ -->
+        <div id="merise-mcd" class="tab-content reveal">
+            <div class="text-center mb-10">
+                <span class="s-badge text-green-700 bg-green-50 border border-green-100"><i class="fas fa-sitemap"></i> MERISE — MCD</span>
+                <h2 class="text-3xl font-bold text-gray-900 mb-3">Modèle Conceptuel de Données</h2>
+                <div class="s-divider"></div>
+                <p class="text-gray-500 mt-5 max-w-2xl mx-auto">6 entités, leurs attributs clés et leurs relations avec cardinalités.</p>
+            </div>
+
+            <div class="diagram-wrap">
+                <svg viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg" style="min-width:700px;">
+                    <!-- ── ENTITÉ Farm ── -->
+                    <rect x="10" y="30" width="175" height="140" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <rect x="10" y="30" width="175" height="34" rx="8" fill="#2563eb"/>
+                    <rect x="10" y="52" width="175" height="12" fill="#2563eb"/>
+                    <text x="97" y="53" font-size="12" font-weight="700" text-anchor="middle" fill="white" font-family="Poppins,sans-serif">Farm (Ferme)</text>
+                    <text x="22" y="84" font-size="10.5" fill="#1e3a8a" font-weight="600">🔑 farmID (PK)</text>
+                    <text x="22" y="102" font-size="10" fill="#1d4ed8">farmName</text>
+                    <text x="22" y="119" font-size="10" fill="#1d4ed8">region</text>
+                    <text x="22" y="136" font-size="10" fill="#1d4ed8">gpsLat · gpsLng</text>
+                    <text x="22" y="153" font-size="10" fill="#1d4ed8">createdAt</text>
+
+                    <!-- ── ENTITÉ Batch (centre) ── -->
+                    <rect x="380" y="210" width="200" height="180" rx="8" fill="#fef9c3" stroke="#ca8a04" stroke-width="2.5"/>
+                    <rect x="380" y="210" width="200" height="34" rx="8" fill="#ca8a04"/>
+                    <rect x="380" y="232" width="200" height="12" fill="#ca8a04"/>
+                    <text x="480" y="234" font-size="12" font-weight="700" text-anchor="middle" fill="white" font-family="Poppins,sans-serif">Batch (Lot) ★</text>
+                    <text x="392" y="265" font-size="10.5" fill="#78350f" font-weight="600">🔑 batchID (PK)</text>
+                    <text x="392" y="283" font-size="10" fill="#78350f">🔗 farmID (FK)</text>
+                    <text x="392" y="300" font-size="10" fill="#78350f">🔗 coopID (FK)</text>
+                    <text x="392" y="317" font-size="10" fill="#78350f">gpsLat · gpsLng</text>
+                    <text x="392" y="334" font-size="10" fill="#78350f">weight_kg · species</text>
+                    <text x="392" y="351" font-size="10" fill="#78350f">timestamp</text>
+                    <text x="392" y="378" font-size="8" fill="#92400e">★ Entité centrale du système</text>
+
+                    <!-- ── ENTITÉ Cooperative ── -->
+                    <rect x="10" y="370" width="175" height="160" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+                    <rect x="10" y="370" width="175" height="34" rx="8" fill="#16a34a"/>
+                    <rect x="10" y="392" width="175" height="12" fill="#16a34a"/>
+                    <text x="97" y="394" font-size="12" font-weight="700" text-anchor="middle" fill="white" font-family="Poppins,sans-serif">Cooperative</text>
+                    <text x="22" y="425" font-size="10.5" fill="#14532d" font-weight="600">🔑 coopID (PK)</text>
+                    <text x="22" y="443" font-size="10" fill="#14532d">coopName · region</text>
+                    <text x="22" y="460" font-size="10" fill="#14532d">certifiedBio</text>
+                    <text x="22" y="477" font-size="10" fill="#14532d">certifiedFairtrade</text>
+                    <text x="22" y="494" font-size="10" fill="#14532d">createdAt</text>
+                    <text x="22" y="513" font-size="10" fill="#14532d">walletAddress</text>
+
+                    <!-- ── ENTITÉ Certificator ── -->
+                    <rect x="780" y="30" width="180" height="140" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/>
+                    <rect x="780" y="30" width="180" height="34" rx="8" fill="#4338ca"/>
+                    <rect x="780" y="52" width="180" height="12" fill="#4338ca"/>
+                    <text x="870" y="54" font-size="12" font-weight="700" text-anchor="middle" fill="white" font-family="Poppins,sans-serif">Certificator</text>
+                    <text x="792" y="85" font-size="10.5" fill="#312e81" font-weight="600">🔑 certID (PK)</text>
+                    <text x="792" y="103" font-size="10" fill="#312e81">certName</text>
+                    <text x="792" y="120" font-size="10" fill="#312e81">certType (ENUM)</text>
+                    <text x="792" y="137" font-size="10" fill="#312e81">createdAt</text>
+
+                    <!-- ── ENTITÉ Audit ── -->
+                    <rect x="780" y="310" width="180" height="160" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+                    <rect x="780" y="310" width="180" height="34" rx="8" fill="#db2777"/>
+                    <rect x="780" y="332" width="180" height="12" fill="#db2777"/>
+                    <text x="870" y="334" font-size="12" font-weight="700" text-anchor="middle" fill="white" font-family="Poppins,sans-serif">Audit</text>
+                    <text x="792" y="365" font-size="10.5" fill="#831843" font-weight="600">🔑 auditID (PK)</text>
+                    <text x="792" y="383" font-size="10" fill="#831843">🔗 batchID (FK)</text>
+                    <text x="792" y="400" font-size="10" fill="#831843">🔗 certID (FK)</text>
+                    <text x="792" y="417" font-size="10" fill="#831843">auditDate</text>
+                    <text x="792" y="434" font-size="10" fill="#831843">deforestationChecked</text>
+                    <text x="792" y="451" font-size="10" fill="#831843">signature · status</text>
+
+                    <!-- ── ENTITÉ ExportProof ── -->
+                    <rect x="380" y="510" width="200" height="120" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+                    <rect x="380" y="510" width="200" height="34" rx="8" fill="#7c3aed"/>
+                    <rect x="380" y="532" width="200" height="12" fill="#7c3aed"/>
+                    <text x="480" y="534" font-size="12" font-weight="700" text-anchor="middle" fill="white" font-family="Poppins,sans-serif">ExportProof</text>
+                    <text x="392" y="565" font-size="10.5" fill="#4c1d95" font-weight="600">🔑 proofID (PK)</text>
+                    <text x="392" y="583" font-size="10" fill="#4c1d95">🔗 batchID (FK)</text>
+                    <text x="392" y="600" font-size="10" fill="#4c1d95">qrCodeHash · eudrCompliant</text>
+                    <text x="392" y="617" font-size="10" fill="#4c1d95">certificatePDF · createdAt</text>
+
+                    <!-- ── RELATIONS (losanges MERISE) ── -->
+                    <!-- Farm -[produit]- Batch -->
+                    <line x1="185" y1="95" x2="248" y2="268" stroke="#9ca3af" stroke-width="1.5"/>
+                    <polygon points="248,248 272,268 248,288 224,268" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+                    <text x="248" y="273" font-size="9" text-anchor="middle" fill="#c2410c" font-weight="600">produit</text>
+                    <line x1="272" y1="268" x2="380" y2="300" stroke="#9ca3af" stroke-width="1.5"/>
+                    <text x="194" y="178" font-size="9" fill="#6b7280">1,1</text>
+                    <text x="356" y="295" font-size="9" fill="#6b7280">0,N</text>
+
+                    <!-- Cooperative -[reçoit]- Batch -->
+                    <line x1="185" y1="445" x2="230" y2="390" stroke="#9ca3af" stroke-width="1.5"/>
+                    <polygon points="230,370 254,390 230,410 206,390" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+                    <text x="230" y="395" font-size="9" text-anchor="middle" fill="#c2410c" font-weight="600">reçoit</text>
+                    <line x1="254" y1="390" x2="380" y2="340" stroke="#9ca3af" stroke-width="1.5"/>
+                    <text x="192" y="438" font-size="9" fill="#6b7280">1,N</text>
+                    <text x="358" y="355" font-size="9" fill="#6b7280">0,1</text>
+
+                    <!-- Batch -[audité]- Audit -->
+                    <line x1="580" y1="305" x2="660" y2="360" stroke="#9ca3af" stroke-width="1.5"/>
+                    <polygon points="660,340 684,360 660,380 636,360" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+                    <text x="660" y="365" font-size="9" text-anchor="middle" fill="#c2410c" font-weight="600">audité</text>
+                    <line x1="684" y1="360" x2="780" y2="390" stroke="#9ca3af" stroke-width="1.5"/>
+                    <text x="596" y="335" font-size="9" fill="#6b7280">1,N</text>
+                    <text x="762" y="383" font-size="9" fill="#6b7280">1,1</text>
+
+                    <!-- Certificator -[réalise]- Audit -->
+                    <line x1="870" y1="170" x2="870" y2="255" stroke="#9ca3af" stroke-width="1.5"/>
+                    <polygon points="850,255 870,275 890,255 870,235" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+                    <text x="870" y="280" font-size="9" text-anchor="middle" fill="#c2410c" font-weight="600">réalise</text>
+                    <line x1="870" y1="295" x2="870" y2="310" stroke="#9ca3af" stroke-width="1.5"/>
+                    <text x="882" y="210" font-size="9" fill="#6b7280">1,N</text>
+                    <text x="882" y="306" font-size="9" fill="#6b7280">1,1</text>
+
+                    <!-- Batch -[génère]- ExportProof -->
+                    <line x1="480" y1="390" x2="480" y2="455" stroke="#9ca3af" stroke-width="1.5"/>
+                    <polygon points="460,455 480,475 500,455 480,435" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+                    <text x="480" y="480" font-size="9" text-anchor="middle" fill="#c2410c" font-weight="600">génère</text>
+                    <line x1="480" y1="495" x2="480" y2="510" stroke="#9ca3af" stroke-width="1.5"/>
+                    <text x="494" y="416" font-size="9" fill="#6b7280">1,1</text>
+                    <text x="494" y="507" font-size="9" fill="#6b7280">0,1</text>
+
+                    <!-- Légende -->
+                    <rect x="20" y="610" width="12" height="12" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+                    <text x="38" y="620" font-size="9.5" fill="#374151">Entité</text>
+                    <polygon points="100,615 113,608 126,615 113,622" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+                    <text x="132" y="620" font-size="9.5" fill="#374151">Relation MERISE</text>
+                    <text x="265" y="620" font-size="9" fill="#6b7280">PK = Primary Key · FK = Foreign Key · cardinalités (min,max)</text>
+                </svg>
+            </div>
+
+            <div class="info-card" style="background:#fffbeb;border-color:#f59e0b;">
+                <h3 class="font-bold text-amber-900 mb-3"><i class="fas fa-database text-amber-500 mr-2"></i>6 entités du modèle</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-sm text-amber-800">
+                    <div><span class="font-bold">Farm</span> — Ferme productrice + parcelle GPS</div>
+                    <div><span class="font-bold">Batch ★</span> — Lot de cacao (entité centrale)</div>
+                    <div><span class="font-bold">Cooperative</span> — Agrège lots, certifications</div>
+                    <div><span class="font-bold">Certificator</span> — Fairtrade, Bio, Rainforest</div>
+                    <div><span class="font-bold">Audit</span> — Vérification terrain + signature</div>
+                    <div><span class="font-bold">ExportProof</span> — Preuve EUDR + QR code</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ TAB 4 : MLD / SQL ══ -->
+        <div id="merise-mld" class="tab-content reveal">
+            <div class="text-center mb-10">
+                <span class="s-badge text-purple-700 bg-purple-50 border border-purple-100"><i class="fas fa-table"></i> MERISE — MLD / SQL</span>
+                <h2 class="text-3xl font-bold text-gray-900 mb-3">Modèle Logique de Données</h2>
+                <div class="s-divider"></div>
+                <p class="text-gray-500 mt-5 max-w-2xl mx-auto">Traduction en schémas SQL — clés primaires, étrangères et contraintes d'intégrité.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Farm -->
+                <div class="schema-card">
+                    <div class="card-head" style="background:#dbeafe;">
+                        <div class="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center flex-shrink-0"><i class="fas fa-tractor text-white text-xs"></i></div>
+                        <div><p class="font-bold text-blue-900 text-sm">Farm</p><p class="text-xs text-blue-600">Ferme productrice</p></div>
+                    </div>
+                    <div class="schema-field bg-gray-50"><span class="field-name">farmID</span><span class="field-type">VARCHAR(50)</span><span class="badge-pk">PK</span></div>
+                    <div class="schema-field"><span class="field-name">farmName</span><span class="field-type">VARCHAR(255)</span><span class="badge-nn">NOT NULL</span></div>
+                    <div class="schema-field"><span class="field-name">region</span><span class="field-type">VARCHAR(100)</span><span></span></div>
+                    <div class="schema-field"><span class="field-name">gpsLat</span><span class="field-type">DECIMAL(10,8)</span><span class="badge-nn">NOT NULL</span></div>
+                    <div class="schema-field"><span class="field-name">gpsLng</span><span class="field-type">DECIMAL(11,8)</span><span class="badge-nn">NOT NULL</span></div>
+                    <div class="schema-field"><span class="field-name">createdAt</span><span class="field-type">DATETIME</span><span></span></div>
+                    <div class="sql-block"><span class="kw">CREATE TABLE</span> Farm (<br>
+&nbsp;&nbsp;farmID    <span class="ty">VARCHAR</span>(50)     <span class="kw">PRIMARY KEY</span>,<br>
+&nbsp;&nbsp;farmName  <span class="ty">VARCHAR</span>(255)    <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;region    <span class="ty">VARCHAR</span>(100),<br>
+&nbsp;&nbsp;gpsLat    <span class="ty">DECIMAL</span>(10,8)   <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;gpsLng    <span class="ty">DECIMAL</span>(11,8)   <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;createdAt <span class="ty">DATETIME</span>        <span class="kw">DEFAULT</span> <span class="st">NOW()</span><br>
+);</div>
+                </div>
+
+                <!-- Batch -->
+                <div class="schema-card">
+                    <div class="card-head" style="background:#fef9c3;">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center flex-shrink-0"><i class="fas fa-boxes text-white text-xs"></i></div>
+                        <div><p class="font-bold text-amber-900 text-sm">Batch — entité centrale ★</p><p class="text-xs text-amber-600">Lot de cacao tracé</p></div>
+                    </div>
+                    <div class="schema-field bg-gray-50"><span class="field-name">batchID</span><span class="field-type">VARCHAR(50)</span><span class="badge-pk">PK</span></div>
+                    <div class="schema-field"><span class="field-name">farmID</span><span class="field-type">VARCHAR(50)</span><span class="badge-fk">FK → Farm</span></div>
+                    <div class="schema-field"><span class="field-name">coopID</span><span class="field-type">VARCHAR(50)</span><span class="badge-fk">FK → Coop.</span></div>
+                    <div class="schema-field"><span class="field-name">gpsLat / gpsLng</span><span class="field-type">DECIMAL(10,8)</span><span class="badge-nn">NOT NULL</span></div>
+                    <div class="schema-field"><span class="field-name">weight_kg</span><span class="field-type">INT</span><span class="badge-nn">NOT NULL</span></div>
+                    <div class="schema-field"><span class="field-name">species</span><span class="field-type">VARCHAR(100)</span><span></span></div>
+                    <div class="schema-field"><span class="field-name">timestamp</span><span class="field-type">DATETIME</span><span class="badge-nn">NOT NULL</span></div>
+                    <div class="sql-block"><span class="kw">CREATE TABLE</span> Batch (<br>
+&nbsp;&nbsp;batchID   <span class="ty">VARCHAR</span>(50)    <span class="kw">PRIMARY KEY</span>,<br>
+&nbsp;&nbsp;farmID    <span class="ty">VARCHAR</span>(50)    <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;coopID    <span class="ty">VARCHAR</span>(50),<br>
+&nbsp;&nbsp;gpsLat    <span class="ty">DECIMAL</span>(10,8)  <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;gpsLng    <span class="ty">DECIMAL</span>(11,8)  <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;weight_kg <span class="ty">INT</span>            <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;species   <span class="ty">VARCHAR</span>(100),<br>
+&nbsp;&nbsp;timestamp <span class="ty">DATETIME</span>       <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;<span class="kw">FOREIGN KEY</span> (farmID) <span class="kw">REFERENCES</span> Farm(farmID),<br>
+&nbsp;&nbsp;<span class="kw">FOREIGN KEY</span> (coopID) <span class="kw">REFERENCES</span> Cooperative(coopID)<br>
+);</div>
+                </div>
+
+                <!-- Cooperative -->
+                <div class="schema-card">
+                    <div class="card-head" style="background:#dcfce7;">
+                        <div class="w-8 h-8 rounded-lg bg-green-500 flex items-center justify-center flex-shrink-0"><i class="fas fa-building text-white text-xs"></i></div>
+                        <div><p class="font-bold text-green-900 text-sm">Cooperative</p><p class="text-xs text-green-600">Coopérative agrégatrice</p></div>
+                    </div>
+                    <div class="schema-field bg-gray-50"><span class="field-name">coopID</span><span class="field-type">VARCHAR(50)</span><span class="badge-pk">PK</span></div>
+                    <div class="schema-field"><span class="field-name">coopName</span><span class="field-type">VARCHAR(255)</span><span class="badge-nn">NOT NULL</span></div>
+                    <div class="schema-field"><span class="field-name">region</span><span class="field-type">VARCHAR(100)</span><span></span></div>
+                    <div class="schema-field"><span class="field-name">certifiedBio</span><span class="field-type">BOOLEAN</span><span class="badge-nn">DEFAULT FALSE</span></div>
+                    <div class="schema-field"><span class="field-name">certifiedFairtrade</span><span class="field-type">BOOLEAN</span><span class="badge-nn">DEFAULT FALSE</span></div>
+                    <div class="schema-field"><span class="field-name">createdAt</span><span class="field-type">DATETIME</span><span></span></div>
+                    <div class="sql-block"><span class="kw">CREATE TABLE</span> Cooperative (<br>
+&nbsp;&nbsp;coopID             <span class="ty">VARCHAR</span>(50)  <span class="kw">PRIMARY KEY</span>,<br>
+&nbsp;&nbsp;coopName           <span class="ty">VARCHAR</span>(255) <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;region             <span class="ty">VARCHAR</span>(100),<br>
+&nbsp;&nbsp;certifiedBio       <span class="ty">BOOLEAN</span>      <span class="kw">DEFAULT</span> <span class="st">FALSE</span>,<br>
+&nbsp;&nbsp;certifiedFairtrade <span class="ty">BOOLEAN</span>      <span class="kw">DEFAULT</span> <span class="st">FALSE</span>,<br>
+&nbsp;&nbsp;createdAt          <span class="ty">DATETIME</span>     <span class="kw">DEFAULT</span> <span class="st">NOW()</span><br>
+);</div>
+                </div>
+
+                <!-- Certificator -->
+                <div class="schema-card">
+                    <div class="card-head" style="background:#e0e7ff;">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-certificate text-white text-xs"></i></div>
+                        <div><p class="font-bold text-indigo-900 text-sm">Certificator</p><p class="text-xs text-indigo-600">Organisme certificateur</p></div>
+                    </div>
+                    <div class="schema-field bg-gray-50"><span class="field-name">certID</span><span class="field-type">VARCHAR(50)</span><span class="badge-pk">PK</span></div>
+                    <div class="schema-field"><span class="field-name">certName</span><span class="field-type">VARCHAR(255)</span><span class="badge-nn">NOT NULL</span></div>
+                    <div class="schema-field"><span class="field-name">certType</span><span class="field-type">ENUM('Bio','Fairtrade'...)</span><span class="badge-nn">NOT NULL</span></div>
+                    <div class="schema-field"><span class="field-name">createdAt</span><span class="field-type">DATETIME</span><span></span></div>
+                    <div class="sql-block"><span class="kw">CREATE TABLE</span> Certificator (<br>
+&nbsp;&nbsp;certID   <span class="ty">VARCHAR</span>(50)  <span class="kw">PRIMARY KEY</span>,<br>
+&nbsp;&nbsp;certName <span class="ty">VARCHAR</span>(255) <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;certType <span class="ty">ENUM</span>(<span class="st">'Bio'</span>,<span class="st">'Fairtrade'</span>,<span class="st">'Rainforest'</span>,<span class="st">'EUDR'</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;createdAt <span class="ty">DATETIME</span>    <span class="kw">DEFAULT</span> <span class="st">NOW()</span><br>
+);</div>
+                </div>
+
+                <!-- Audit -->
+                <div class="schema-card">
+                    <div class="card-head" style="background:#fce7f3;">
+                        <div class="w-8 h-8 rounded-lg bg-pink-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-clipboard-check text-white text-xs"></i></div>
+                        <div><p class="font-bold text-pink-900 text-sm">Audit</p><p class="text-xs text-pink-600">Vérification terrain + signature numérique</p></div>
+                    </div>
+                    <div class="schema-field bg-gray-50"><span class="field-name">auditID</span><span class="field-type">VARCHAR(50)</span><span class="badge-pk">PK</span></div>
+                    <div class="schema-field"><span class="field-name">batchID</span><span class="field-type">VARCHAR(50)</span><span class="badge-fk">FK → Batch</span></div>
+                    <div class="schema-field"><span class="field-name">certID</span><span class="field-type">VARCHAR(50)</span><span class="badge-fk">FK → Certif.</span></div>
+                    <div class="schema-field"><span class="field-name">auditDate</span><span class="field-type">DATE</span><span class="badge-nn">NOT NULL</span></div>
+                    <div class="schema-field"><span class="field-name">deforestationChecked</span><span class="field-type">BOOLEAN</span><span></span></div>
+                    <div class="schema-field"><span class="field-name">signature</span><span class="field-type">VARCHAR(512)</span><span></span></div>
+                    <div class="schema-field"><span class="field-name">status</span><span class="field-type">ENUM('pending','completed')</span><span></span></div>
+                    <div class="sql-block"><span class="kw">CREATE TABLE</span> Audit (<br>
+&nbsp;&nbsp;auditID              <span class="ty">VARCHAR</span>(50) <span class="kw">PRIMARY KEY</span>,<br>
+&nbsp;&nbsp;batchID              <span class="ty">VARCHAR</span>(50) <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;certID               <span class="ty">VARCHAR</span>(50) <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;auditDate            <span class="ty">DATE</span>        <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;deforestationChecked <span class="ty">BOOLEAN</span>     <span class="kw">DEFAULT</span> <span class="st">FALSE</span>,<br>
+&nbsp;&nbsp;signature            <span class="ty">VARCHAR</span>(512),<br>
+&nbsp;&nbsp;status <span class="ty">ENUM</span>(<span class="st">'pending'</span>,<span class="st">'completed'</span>) <span class="kw">DEFAULT</span> <span class="st">'pending'</span>,<br>
+&nbsp;&nbsp;<span class="kw">FOREIGN KEY</span> (batchID) <span class="kw">REFERENCES</span> Batch(batchID),<br>
+&nbsp;&nbsp;<span class="kw">FOREIGN KEY</span> (certID)  <span class="kw">REFERENCES</span> Certificator(certID)<br>
+);</div>
+                </div>
+
+                <!-- ExportProof -->
+                <div class="schema-card">
+                    <div class="card-head" style="background:#f3e8ff;">
+                        <div class="w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-file-export text-white text-xs"></i></div>
+                        <div><p class="font-bold text-violet-900 text-sm">ExportProof</p><p class="text-xs text-violet-600">Preuve EUDR + QR code</p></div>
+                    </div>
+                    <div class="schema-field bg-gray-50"><span class="field-name">proofID</span><span class="field-type">VARCHAR(50)</span><span class="badge-pk">PK</span></div>
+                    <div class="schema-field"><span class="field-name">batchID</span><span class="field-type">VARCHAR(50)</span><span class="badge-fk">FK → Batch</span></div>
+                    <div class="schema-field"><span class="field-name">qrCodeHash</span><span class="field-type">VARCHAR(255)</span><span class="badge-nn">NOT NULL</span></div>
+                    <div class="schema-field"><span class="field-name">eudrCompliant</span><span class="field-type">BOOLEAN</span><span class="badge-nn">DEFAULT TRUE</span></div>
+                    <div class="schema-field"><span class="field-name">certificatePDF</span><span class="field-type">LONGBLOB</span><span></span></div>
+                    <div class="schema-field"><span class="field-name">createdAt</span><span class="field-type">DATETIME</span><span></span></div>
+                    <div class="sql-block"><span class="kw">CREATE TABLE</span> ExportProof (<br>
+&nbsp;&nbsp;proofID        <span class="ty">VARCHAR</span>(50)  <span class="kw">PRIMARY KEY</span>,<br>
+&nbsp;&nbsp;batchID        <span class="ty">VARCHAR</span>(50)  <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;qrCodeHash     <span class="ty">VARCHAR</span>(255) <span class="kw">NOT NULL</span>,<br>
+&nbsp;&nbsp;eudrCompliant  <span class="ty">BOOLEAN</span>      <span class="kw">DEFAULT</span> <span class="st">TRUE</span>,<br>
+&nbsp;&nbsp;certificatePDF <span class="ty">LONGBLOB</span>,<br>
+&nbsp;&nbsp;createdAt      <span class="ty">DATETIME</span>     <span class="kw">DEFAULT</span> <span class="st">NOW()</span>,<br>
+&nbsp;&nbsp;<span class="kw">FOREIGN KEY</span> (batchID) <span class="kw">REFERENCES</span> Batch(batchID)<br>
+);</div>
+                </div>
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="info-card" style="background:#f8fafc;border-color:#64748b;">
+                    <h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-key text-gray-500 mr-2"></i>Clés étrangères</h3>
+                    <ul class="space-y-1.5 text-sm font-mono text-gray-700">
+                        <li><span class="text-blue-600">Batch.farmID</span> → Farm.farmID</li>
+                        <li><span class="text-blue-600">Batch.coopID</span> → Cooperative.coopID</li>
+                        <li><span class="text-blue-600">Audit.batchID</span> → Batch.batchID</li>
+                        <li><span class="text-blue-600">Audit.certID</span> → Certificator.certID</li>
+                        <li><span class="text-blue-600">ExportProof.batchID</span> → Batch.batchID</li>
+                    </ul>
+                </div>
+                <div class="info-card" style="background:#f0fdf4;border-color:#22c55e;">
+                    <h3 class="font-bold text-green-800 mb-3"><i class="fas fa-shield-alt text-green-500 mr-2"></i>Intégrité</h3>
+                    <ul class="space-y-1.5 text-sm text-green-800">
+                        <li>✓ <strong>NOT NULL</strong> : GPS, poids, timestamp obligatoires</li>
+                        <li>✓ <strong>DECIMAL(10,8)</strong> : GPS précision 8 décimales (EUDR)</li>
+                        <li>✓ <strong>ENUM</strong> : certType, status — valeurs contrôlées</li>
+                        <li>✓ <strong>DEFAULT FALSE/TRUE</strong> : booléens sécurisés</li>
+                        <li>✓ <strong>DEFAULT NOW()</strong> : timestamps automatiques</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ TAB 5 : SYNTHÈSE ══ -->
+        <div id="synthesis" class="tab-content reveal">
+            <div class="text-center mb-10">
+                <span class="s-badge text-gray-700 bg-gray-100 border border-gray-200"><i class="fas fa-lightbulb"></i> Synthèse</span>
+                <h2 class="text-3xl font-bold text-gray-900 mb-3">UML + MERISE → Blockchain</h2>
+                <div class="s-divider"></div>
+                <p class="text-gray-500 mt-5 max-w-2xl mx-auto">Couverture complète EUDR et connexion modélisation → implémentation.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm mb-8">
+                <div class="bg-gray-900 px-6 py-4">
+                    <h3 class="font-bold text-white flex items-center gap-2"><i class="fas fa-shield-alt text-green-400"></i>Conformité EUDR 2025 — couverture par le modèle</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="eudr-table">
+                        <thead><tr><th>Exigence EUDR</th><th>Table</th><th>Champ(s)</th><th>Statut</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>Géolocalisation GPS de chaque parcelle</td>
+                                <td><code class="bg-gray-100 px-1 rounded text-xs">Batch + Farm</code></td>
+                                <td><code class="bg-gray-100 px-1 rounded text-xs">gpsLat, gpsLng</code> DECIMAL(10,8)</td>
+                                <td><span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded">✓ Couvert</span></td>
+                            </tr>
+                            <tr>
+                                <td>Preuve de non-déforestation</td>
+                                <td><code class="bg-gray-100 px-1 rounded text-xs">Audit</code></td>
+                                <td><code class="bg-gray-100 px-1 rounded text-xs">deforestationChecked</code> BOOLEAN</td>
+                                <td><span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded">✓ Couvert</span></td>
+                            </tr>
+                            <tr>
+                                <td>Traçabilité opérateur → origine</td>
+                                <td><code class="bg-gray-100 px-1 rounded text-xs">Farm + Batch + Coop.</code></td>
+                                <td>Chaîne FK : farmID → coopID → batchID</td>
+                                <td><span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded">✓ Couvert</span></td>
+                            </tr>
+                            <tr>
+                                <td>Due diligence documentée</td>
+                                <td><code class="bg-gray-100 px-1 rounded text-xs">Audit + ExportProof</code></td>
+                                <td><code class="bg-gray-100 px-1 rounded text-xs">signature, certificatePDF</code></td>
+                                <td><span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded">✓ Couvert</span></td>
+                            </tr>
+                            <tr>
+                                <td>Pays de production identifiable</td>
+                                <td><code class="bg-gray-100 px-1 rounded text-xs">Farm</code></td>
+                                <td><code class="bg-gray-100 px-1 rounded text-xs">region</code> (Togo + commune)</td>
+                                <td><span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded">✓ Couvert</span></td>
+                            </tr>
+                            <tr>
+                                <td>Certificat EUDR exportable</td>
+                                <td><code class="bg-gray-100 px-1 rounded text-xs">ExportProof</code></td>
+                                <td><code class="bg-gray-100 px-1 rounded text-xs">eudrCompliant, qrCodeHash, certificatePDF</code></td>
+                                <td><span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded">✓ Couvert</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="info-card" style="background:#eff6ff;border-color:#3b82f6;">
+                    <h3 class="font-bold text-blue-900 mb-3"><i class="fas fa-arrows-alt-h text-blue-500 mr-2"></i>UML ↔ MERISE</h3>
+                    <p class="text-sm text-blue-800 mb-3">UML = comportements · MERISE = données</p>
+                    <ul class="space-y-1.5 text-xs text-blue-700 font-mono">
+                        <li>createBatch() → <span class="text-gray-900">INSERT INTO Batch</span></li>
+                        <li>certifyBatch() → <span class="text-gray-900">INSERT INTO Audit</span></li>
+                        <li>generateEUDRProof() → <span class="text-gray-900">INSERT INTO ExportProof</span></li>
+                    </ul>
+                </div>
+                <div class="info-card" style="background:#fffbeb;border-color:#f59e0b;">
+                    <h3 class="font-bold text-amber-900 mb-3"><i class="fas fa-link text-amber-500 mr-2"></i>Blockchain + DB</h3>
+                    <ul class="space-y-1.5 text-xs text-amber-800">
+                        <li>🔐 <strong>Blockchain :</strong> hash, signatures, transferts</li>
+                        <li>🗃️ <strong>DB SQL :</strong> données texte, PDF, recherche</li>
+                        <li>📱 <strong>QR code :</strong> lien → hash blockchain</li>
+                        <li>🔄 <strong>Sync :</strong> event blockchain → INSERT DB</li>
+                    </ul>
+                </div>
+                <div class="info-card" style="background:#f0fdf4;border-color:#22c55e;">
+                    <h3 class="font-bold text-green-900 mb-3"><i class="fas fa-rocket text-green-500 mr-2"></i>Roadmap</h3>
+                    <ul class="space-y-1.5 text-xs text-green-800">
+                        <li><strong>Phase 1 :</strong> Modélisation UML + MERISE ✅</li>
+                        <li><strong>Phase 2 :</strong> Schémas SQL + smart contracts Solidity</li>
+                        <li><strong>Phase 3 :</strong> MVP web + mobile → DB + blockchain</li>
+                        <li><strong>Phase 4 :</strong> 40K agriculteurs · 100% EUDR</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            btn.classList.add('active');
+            setTimeout(() => {
+                document.querySelectorAll('#' + tabName + ' .reveal').forEach(el => el.classList.add('visible'));
+            }, 60);
+        }
+        // Scroll reveal
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }});
+        }, { threshold: 0.08 });
+        document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+        // Initial tab
+        setTimeout(() => {
+            document.querySelectorAll('#uml-usecase .reveal').forEach(el => el.classList.add('visible'));
+        }, 100);
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

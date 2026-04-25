@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChainCacao — Architecture Blockchain | Solution Technique</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        :root {
+            --gold: #c8922a;
+            --gold-light: #e8b86d;
+            --gold-dark: #a67620;
+            --dark: #111827;
+            --chocolate: #78350f;
+            --coffee: #6b4423;
+        }
+        
+        /* ── Animations ── */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes blob {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(30px, -50px) scale(1.1);
+            }
+            66% {
+                transform: translate(-20px, 20px) scale(0.9);
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        .anim-up {
+            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+        
+        .anim-delay-1 {
+            animation-delay: 0.1s;
+        }
+        
+        .anim-delay-2 {
+            animation-delay: 0.2s;
+        }
+        
+        .anim-delay-3 {
+            animation-delay: 0.3s;
+        }
+        
+        .anim-delay-4 {
+            animation-delay: 0.4s;
+        }
+        
+        /* ── Hero gradient ── */
+        .gradient-hero {
+            background: linear-gradient(135deg,
+                    #1a1a2e 0%,
+                    #2d1b00 50%,
+                    #1f2937 100%);
+        }
+        
+        /* ── Blob ── */
+        .blob {
+            position: absolute;
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            opacity: 0.07;
+            animation: blob 8s infinite;
+            pointer-events: none;
+        }
+        
+        /* ── Cards ── */
+        .card-hover {
+            transition:
+                transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+                border-color 0.3s;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px -10px rgba(200, 146, 42, 0.18);
+        }
+        
+        /* ── Buttons ── */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 26px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            background: var(--gold);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition:
+                background 0.25s,
+                transform 0.25s,
+                box-shadow 0.25s;
+        }
+        
+        .btn-primary:hover {
+            background: var(--gold-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(200, 146, 42, 0.35);
+        }
+        
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 26px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            background: transparent;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            cursor: pointer;
+            text-decoration: none;
+            transition:
+                background 0.25s,
+                color 0.25s;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--gold);
+            color: #fff;
+        }
+        
+        /* ── Tech Cards ── */
+        .tech-card {
+            background: #fff;
+            padding: 32px 24px;
+            border-radius: 16px;
+            border: 1px solid #f0f0f0;
+            transition:
+                border-color 0.3s,
+                box-shadow 0.3s;
+        }
+        
+        .tech-card:hover {
+            border-color: var(--gold);
+            box-shadow: 0 12px 30px -8px rgba(200, 146, 42, 0.15);
+        }
+        
+        /* ── Nav link ── */
+        .nav-link {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #6b7280;
+            transition: color 0.2s;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: #111827;
+        }
+        
+        .nav-link.active {
+            color: var(--gold);
+            font-weight: 600;
+        }
+        
+        /* ── Section badge ── */
+        .s-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            border-radius: 100px;
+            margin-bottom: 18px;
+        }
+        
+        /* ── Divider ── */
+        .s-divider {
+            width: 52px;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--gold);
+            margin: 14px auto 0;
+        }
+        
+        /* ── Icon box ── */
+        .icon-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 1.35rem;
+        }
+        
+        /* ── Float animation ── */
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* ── SVG Styles ── */
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .box-actor {
+            fill: var(--gold);
+            rx: 8;
+            transition: fill 0.3s ease;
+        }
+        
+        .box-blockchain {
+            fill: var(--dark);
+            rx: 8;
+        }
+        
+        .box-tech {
+            fill: var(--coffee);
+            rx: 8;
+        }
+        
+        .text-white {
+            fill: white;
+        }
+        
+        .arrow {
+            stroke: #6b7280;
+            stroke-width: 2;
+            marker-end: url(#arrowhead);
+        }
+        
+        .accent {
+            color: var(--gold);
+        }
+
+        /* ── Scroll reveal ── */
+        .reveal { opacity:0; transform:translateY(28px);
+            transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); }
+        .reveal.visible { opacity:1; transform:translateY(0); }
+        .reveal-delay-1 { transition-delay:.1s; }
+        .reveal-delay-2 { transition-delay:.2s; }
+        .reveal-delay-3 { transition-delay:.3s; }
+
+        /* ── Sticky section nav ── */
+        .sec-nav { position:sticky; top:68px; z-index:40; background:rgba(255,255,255,.95);
+            backdrop-filter:blur(8px); border-bottom:1px solid #f0f0f0; }
+        .sec-nav a { font-size:.8125rem; font-weight:600; color:#6b7280; padding:12px 16px;
+            display:inline-block; border-bottom:2px solid transparent; transition:color .2s, border-color .2s; }
+        .sec-nav a:hover { color:#c8922a; }
+        .sec-nav a.active { color:#c8922a; border-bottom-color:#c8922a; }
+
+        /* ── Compared badge ── */
+        .badge-recommended { background:#fef3c7; color:#92400e; font-size:.7rem;
+            font-weight:700; padding:3px 10px; border-radius:100px; border:1px solid #fde68a; }
+        .badge-eco { background:#dcfce7; color:#166534; font-size:.7rem;
+            font-weight:700; padding:3px 10px; border-radius:100px; border:1px solid #bbf7d0; }
+
+        /* ── Tech pill ── */
+        .tech-pill { display:inline-flex; align-items:center; gap:6px; background:#f3f4f6;
+            color:#374151; font-size:.75rem; font-weight:600; padding:5px 12px;
+            border-radius:100px; margin:3px; border:1px solid #e5e7eb; }
+
+        /* ── EUDR compliance table ── */
+        .eudr-row { display:grid; grid-template-columns:1fr 1fr;
+            gap:12px; padding:14px 0; border-bottom:1px solid #f3f4f6; align-items:start; }
+        .eudr-row:last-child { border-bottom:none; }
+
+        /* ── Code block syntax ── */
+        .code-kw  { color:#f59e0b; }
+        .code-str { color:#86efac; }
+        .code-num { color:#93c5fd; }
+        .code-cmt { color:#6b7280; font-style:italic; }
+        .code-key { color:#f9fafb; }
+    </style>
+</head>
+<body class="bg-white antialiased" data-page="arch">
+
+    <!-- ═══ HERO ═══ -->
+    <section class="gradient-hero text-white relative overflow-hidden pt-24 pb-20">
+        <div class="blob w-[520px] h-[520px] top-0 -right-40" style="background: #c8922a"></div>
+        <div class="blob w-72 h-72 bottom-0 -left-24" style="background: #fff; animation-delay: 3s"></div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="text-center">
+                <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/20 rounded-full text-sm font-semibold mb-8 anim-up">
+                    <i class="fas fa-microchip text-amber-300 text-xs"></i>
+                    Solution Technique Détaillée
+                </div>
+                <h1 class="text-4xl lg:text-5xl font-bold leading-tight mb-6 anim-up anim-delay-1">
+                    Architecture Blockchain
+                    <span style="color: var(--gold-light)"> &nbsp;ChainCacao</span>
+                </h1>
+                <p class="text-lg text-white/75 mb-10 max-w-3xl mx-auto leading-relaxed anim-up anim-delay-2">
+                    Une solution technique complète pour la traçabilité du cacao togolais.<br />
+                    Découvrez comment la blockchain garantit transparence, immuabilité et conformité EUDR.
+                </p>
+                <div class="flex flex-wrap gap-4 justify-center anim-up anim-delay-3">
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-link text-amber-300"></i>
+                            <span class="font-semibold">Ethereum/Polygon</span>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-shield-alt text-green-300"></i>
+                            <span class="font-semibold">100% EUDR Compliant</span>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-mobile-alt text-blue-300"></i>
+                            <span class="font-semibold">Mobile-First</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ═══ SECTION NAV ═══ -->
+    <nav class="sec-nav" aria-label="Sections de la page">
+        <div class="max-w-7xl mx-auto px-6 flex overflow-x-auto gap-1 no-scrollbar">
+            <a href="#architecture" class="active whitespace-nowrap">Architecture</a>
+            <a href="#blockchain"   class="whitespace-nowrap">Blockchain</a>
+            <a href="#donnees"      class="whitespace-nowrap">Données</a>
+            <a href="#technologie"  class="whitespace-nowrap">Stack Tech</a>
+            <a href="#eudr"         class="whitespace-nowrap">EUDR</a>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+
+        <!-- 1. ARCHITECTURE GÉNÉRALE -->
+        <section id="architecture" class="mb-20 reveal">
+            <div class="text-center mb-16">
+                <span class="s-badge text-amber-700 bg-amber-50 border border-amber-100">
+                    <i class="fas fa-sitemap"></i> Architecture Globale
+                </span>
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                    Flux de Données Blockchain
+                </h2>
+                <div class="s-divider"></div>
+                <p class="text-xl text-gray-500 max-w-3xl mx-auto mt-6 leading-relaxed">
+                    De la ferme togolaise jusqu'au port européen, chaque transaction est enregistrée<br />
+                    de manière immuable sur la blockchain.
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-amber-50 to-orange-50 px-8 py-4 border-b border-amber-100">
+                    <h3 class="text-lg font-bold text-amber-900 flex items-center gap-2">
+                        <i class="fas fa-exchange-alt"></i>
+                        Pipeline de Traçabilité Complet
+                    </h3>
+                </div>
+                <div class="p-8">
+                    <svg viewBox="0 0 1000 400" class="w-full float-animation">
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#c8922a" />
+                            </marker>
+                            <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+                                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15"/>
+                            </filter>
+                        </defs>
+                        
+                        <!-- Agriculteur -->
+                        <rect x="30" y="150" width="140" height="100" class="box-actor" filter="url(#shadow)"/>
+                        <text x="100" y="185" class="text-white font-bold text-center" text-anchor="middle" font-size="14">👨‍🌾</text>
+                        <text x="100" y="210" class="text-white font-bold text-center" text-anchor="middle" font-size="12">Agriculteur</text>
+                        <text x="100" y="230" class="text-white text-center" text-anchor="middle" font-size="10">GPS + Poids</text>
+                        
+                        <!-- Arrow 1 -->
+                        <line x1="170" y1="200" x2="220" y2="200" class="arrow" stroke="#c8922a" stroke-width="3"/>
+                        
+                        <!-- Coopérative -->
+                        <rect x="220" y="150" width="140" height="100" class="box-actor" filter="url(#shadow)"/>
+                        <text x="290" y="185" class="text-white font-bold text-center" text-anchor="middle" font-size="14">🏢</text>
+                        <text x="290" y="210" class="text-white font-bold text-center" text-anchor="middle" font-size="12">Coopérative</text>
+                        <text x="290" y="230" class="text-white text-center" text-anchor="middle" font-size="10">Agrégation</text>
+                        
+                        <!-- Arrow 2 -->
+                        <line x1="360" y1="200" x2="410" y2="200" class="arrow" stroke="#c8922a" stroke-width="3"/>
+                        
+                        <!-- Certificateur -->
+                        <rect x="410" y="150" width="140" height="100" class="box-actor" filter="url(#shadow)"/>
+                        <text x="480" y="185" class="text-white font-bold text-center" text-anchor="middle" font-size="14">✓</text>
+                        <text x="480" y="210" class="text-white font-bold text-center" text-anchor="middle" font-size="12">Certificateur</text>
+                        <text x="480" y="230" class="text-white text-center" text-anchor="middle" font-size="10">Audit terrain</text>
+                        
+                        <!-- Arrow 3 -->
+                        <line x1="550" y1="200" x2="600" y2="200" class="arrow" stroke="#c8922a" stroke-width="3"/>
+                        
+                        <!-- Exportateur -->
+                        <rect x="600" y="150" width="140" height="100" class="box-actor" filter="url(#shadow)"/>
+                        <text x="670" y="185" class="text-white font-bold text-center" text-anchor="middle" font-size="14">🚢</text>
+                        <text x="670" y="210" class="text-white font-bold text-center" text-anchor="middle" font-size="12">Exportateur</text>
+                        <text x="670" y="230" class="text-white text-center" text-anchor="middle" font-size="10">Preuves EUDR</text>
+                        
+                        <!-- Arrow to Blockchain -->
+                        <line x1="330" y1="280" x2="330" y2="330" class="arrow" stroke-width="4" stroke="#c8922a"/>
+                        
+                        <!-- Blockchain Central -->
+                        <rect x="240" y="330" width="180" height="60" class="box-blockchain" rx="10" filter="url(#shadow)"/>
+                        <text x="330" y="355" class="text-white font-bold text-center" text-anchor="middle" font-size="14">🔗 Blockchain</text>
+                        <text x="330" y="375" class="text-white text-center" text-anchor="middle" font-size="11">Immuable • Distributed</text>
+                    </svg>
+                    
+                    <div class="mt-10 grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="bg-gradient-to-br from-amber-50 to-amber-100 p-4 rounded-xl border border-amber-200 card-hover">
+                            <div class="flex items-center gap-2 mb-2">
+                                <i class="fas fa-seedling text-amber-600"></i>
+                                <p class="font-bold text-sm text-amber-900">Agriculteur</p>
+                            </div>
+                            <p class="text-xs text-amber-700">Enregistre lot avec GPS, poids, espèce</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-xl border border-blue-200 card-hover">
+                            <div class="flex items-center gap-2 mb-2">
+                                <i class="fas fa-building text-blue-600"></i>
+                                <p class="font-bold text-sm text-blue-900">Coopérative</p>
+                            </div>
+                            <p class="text-xs text-blue-700">Reçoit lots, ajoute qualité test</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-xl border border-green-200 card-hover">
+                            <div class="flex items-center gap-2 mb-2">
+                                <i class="fas fa-certificate text-green-600"></i>
+                                <p class="font-bold text-sm text-green-900">Certificateur</p>
+                            </div>
+                            <p class="text-xs text-green-700">Audite terrain, signe certification</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-xl border border-purple-200 card-hover">
+                            <div class="flex items-center gap-2 mb-2">
+                                <i class="fas fa-ship text-purple-600"></i>
+                                <p class="font-bold text-sm text-purple-900">Exportateur</p>
+                            </div>
+                            <p class="text-xs text-purple-700">Génère preuves EUDR + QR code</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. BLOCKCHAIN TECHNICAL DETAILS -->
+        <section id="blockchain" class="mb-20 reveal">
+            <div class="text-center mb-16">
+                <span class="s-badge text-purple-700 bg-purple-50 border border-purple-100">
+                    <i class="fas fa-cube"></i> Implémentation Blockchain
+                </span>
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                    Architecture Technique Détaillée
+                </h2>
+                <div class="s-divider"></div>
+                <p class="text-xl text-gray-500 max-w-3xl mx-auto mt-6 leading-relaxed">
+                    Deux options stratégiques pour déployer ChainCacao selon vos besoins<br />
+                    en coût, vitesse et adoption européenne.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Option 1 : Ethereum -->
+                <div class="tech-card card-hover">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
+                            <span class="text-2xl">⚡</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">Ethereum Mainnet</h3>
+                            <p class="text-sm text-blue-600 font-semibold">Option Recommandée</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="font-bold text-gray-700 text-sm mb-2">Réseau</p>
+                            <p class="text-gray-600 text-sm">Ethereum Sepolia (testnet) → Mainnet en production</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="font-bold text-gray-700 text-sm mb-2">Smart Contract</p>
+                            <code class="bg-blue-100 px-3 py-1 rounded text-xs text-blue-800 font-semibold">CacaoBatch.sol</code>
+                            <ul class="mt-3 ml-4 space-y-2 text-sm text-gray-600">
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-circle text-xs text-blue-400"></i>
+                                    <code class="bg-gray-100 px-2 py-0.5 rounded text-xs">createBatch()</code>
+                                    <span class="text-xs">→ Agriculteur</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-circle text-xs text-blue-400"></i>
+                                    <code class="bg-gray-100 px-2 py-0.5 rounded text-xs">transferBatch()</code>
+                                    <span class="text-xs">→ Coopérative</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-circle text-xs text-blue-400"></i>
+                                    <code class="bg-gray-100 px-2 py-0.5 rounded text-xs">certifyBatch()</code>
+                                    <span class="text-xs">→ Certificateur</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-circle text-xs text-blue-400"></i>
+                                    <code class="bg-gray-100 px-2 py-0.5 rounded text-xs">getBatchHistory()</code>
+                                    <span class="text-xs">→ Public read</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <p class="font-bold text-gray-700 text-sm mb-3">Avantages Clés</p>
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                    <span>Ecosystem mature et battle-tested</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                    <span>Interopérabilité UE (standard)</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                    <span>Confiance maximale des acheteurs</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs font-bold text-blue-900">Coût estimé</p>
+                                    <p class="text-lg font-bold text-blue-800">0.5-2 USD</p>
+                                    <p class="text-xs text-blue-700">par transaction</p>
+                                </div>
+                                <i class="fas fa-dollar-sign text-2xl text-blue-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Option 2 : Polygon -->
+                <div class="tech-card card-hover">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center">
+                            <span class="text-2xl">🟣</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">Polygon Network</h3>
+                            <p class="text-sm text-purple-600 font-semibold">Option Économique</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="font-bold text-gray-700 text-sm mb-2">Réseau</p>
+                            <p class="text-gray-600 text-sm">Polygon Mumbai (testnet) → Mainnet en production</p>
+                        </div>
+                        
+                        <div>
+                            <p class="font-bold text-gray-700 text-sm mb-3">Avantages Stratégiques</p>
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-rocket text-purple-500"></i>
+                                    <span>100x moins cher (gas fees)</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-bolt text-purple-500"></i>
+                                    <span>Confirmation rapide (2 secondes)</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-globe-africa text-purple-500"></i>
+                                    <span>Parfait pour l'Afrique (low cost)</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <p class="font-bold text-gray-700 text-sm mb-3">Considérations</p>
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-exclamation-triangle text-orange-500"></i>
+                                    <span>Moins d'adoption en UE</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i class="fas fa-link text-orange-500"></i>
+                                    <span>Dépend d'Ethereum (ponts)</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs font-bold text-green-900">Coût estimé</p>
+                                    <p class="text-lg font-bold text-green-800">0.01-0.05 USD</p>
+                                    <p class="text-xs text-green-700">par transaction</p>
+                                </div>
+                                <i class="fas fa-piggy-bank text-2xl text-green-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. DATA STRUCTURE -->
+        <section id="donnees" class="mb-20 reveal">
+            <div class="text-center mb-16">
+                <span class="s-badge text-green-700 bg-green-50 border border-green-100">
+                    <i class="fas fa-database"></i> Structure des Données
+                </span>
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                    Données Enregistrées sur Blockchain
+                </h2>
+                <div class="s-divider"></div>
+                <p class="text-xl text-gray-500 max-w-3xl mx-auto mt-6 leading-relaxed">
+                    Chaque lot de cacao est enregistré avec des données complètes et vérifiables,<br />
+                    garantissant traçabilité et conformité EUDR.
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-gray-900 to-gray-800 px-8 py-4">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fas fa-code"></i>
+                        Structure JSON d'un Lot Cacao
+                    </h3>
+                </div>
+                <div class="p-8">
+                    <div class="bg-gray-900 text-gray-100 p-6 rounded-xl font-mono text-sm overflow-x-auto mb-8 shadow-inner">
+                        <pre>{
+  "batchId": "2024-0847",
+  "createdBy": "0x7F4C9...",
+  "timestamp": 1719302400,
+  
+  // Données agriculteur
+  "farm": {
+    "gpsLat": 6.1256,
+    "gpsLng": 1.2456,
+    "species": "Cacao Criollo",
+    "weight_kg": 450,
+    "date_harvest": "2024-04-15"
+  },
+  
+  // Données coopérative
+  "cooperative": {
+    "coop_id": "COOP-042",
+    "weight_verified": 450,
+    "quality_score": 8.2,
+    "moisture": 6.5,
+    "pH": 5.2,
+    "certified_bio": true,
+    "certified_fairtrade": true
+  },
+  
+  // Données certificateur
+  "certification": {
+    "auditor_id": "0xA2E1...",
+    "audit_date": "2024-04-20",
+    "deforestation_verified": true,
+    "audit_checklist": ["photos", "soil_test", "interview"],
+    "signature": "0x7a3f2c1d..."
+  },
+  
+  // Données exportateur
+  "export": {
+    "shipment_id": "SHIP-2026-042",
+    "destination": "Rotterdam",
+    "eudr_compliant": true,
+    "qr_code": "QR2024-0847"
+  },
+  
+  // Historique des transferts
+  "history": [
+    { "from": "farmer", "to": "coop", "date": "2024-04-16" },
+    { "from": "coop", "to": "cert", "date": "2024-04-18" },
+    { "from": "cert", "to": "exporter", "date": "2024-04-22" }
+  ]
+}</pre>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl border border-blue-200 card-hover">
+                            <div class="w-12 h-12 rounded-xl bg-blue-500 flex items-center justify-center mb-4">
+                                <i class="fas fa-shield-alt text-white text-xl"></i>
+                            </div>
+                            <h4 class="font-bold text-blue-900 mb-2">Immuabilité</h4>
+                            <p class="text-sm text-blue-800">Hash cryptographique garantit l'intégrité. Aucune modification possible après enregistrement.</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl border border-green-200 card-hover">
+                            <div class="w-12 h-12 rounded-xl bg-green-500 flex items-center justify-center mb-4">
+                                <i class="fas fa-eye text-white text-xl"></i>
+                            </div>
+                            <h4 class="font-bold text-green-900 mb-2">Transparence</h4>
+                            <p class="text-sm text-green-800">N'importe qui peut lire l'historique complet via le QR code. Public et vérifiable.</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-amber-50 to-amber-100 p-6 rounded-xl border border-amber-200 card-hover">
+                            <div class="w-12 h-12 rounded-xl bg-amber-500 flex items-center justify-center mb-4">
+                                <i class="fas fa-network-wired text-white text-xl"></i>
+                            </div>
+                            <h4 class="font-bold text-amber-900 mb-2">Décentralisation</h4>
+                            <p class="text-sm text-amber-800">Pas de serveur central = pas d'intermédiaire = pas de censure ou manipulation.</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl border border-purple-200 card-hover">
+                            <div class="w-12 h-12 rounded-xl bg-purple-500 flex items-center justify-center mb-4">
+                                <i class="fas fa-certificate text-white text-xl"></i>
+                            </div>
+                            <h4 class="font-bold text-purple-900 mb-2">Certifications</h4>
+                            <p class="text-sm text-purple-800">Signatures numériques = preuves légales de certification Fairtrade, Bio, EUDR.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. TECHNOLOGIE FRONTEND/BACKEND -->
+        <section id="technologie" class="mb-20 reveal">
+            <div class="text-center mb-16">
+                <span class="s-badge text-blue-700 bg-blue-50 border border-blue-100">
+                    <i class="fas fa-layer-group"></i> Stack Technologique
+                </span>
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                    Architecture Technique Complète
+                </h2>
+                <div class="s-divider"></div>
+                <p class="text-xl text-gray-500 max-w-3xl mx-auto mt-6 leading-relaxed">
+                    Une stack moderne, robuste et scalable pour garantir performance<br />
+                    et fiabilité dans les conditions africaines.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Frontend -->
+                <div class="tech-card card-hover">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 rounded-xl bg-blue-100 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-mobile-alt text-blue-600 text-2xl"></i>
+                        </div>
+                        <h3 class="font-bold text-xl text-gray-900 mb-2">Frontend</h3>
+                        <p class="text-sm text-blue-600 font-semibold">Mobile-First Design</p>
+                    </div>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-blue-500"></i>
+                            <div>
+                                <span class="font-semibold">React</span> / React Native
+                                <span class="text-gray-500 text-xs block">Cross-platform</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-blue-500"></i>
+                            <div>
+                                <span class="font-semibold">Tailwind CSS</span> + responsive
+                                <span class="text-gray-500 text-xs block">Modern styling</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-blue-500"></i>
+                            <div>
+                                <span class="font-semibold">Ethers.js</span> (Web3)
+                                <span class="text-gray-500 text-xs block">Blockchain interaction</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-blue-500"></i>
+                            <div>
+                                <span class="font-semibold">QR Scanner</span> (jsQR)
+                                <span class="text-gray-500 text-xs block">Offline capable</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-blue-500"></i>
+                            <div>
+                                <span class="font-semibold">Geolocation API</span>
+                                <span class="text-gray-500 text-xs block">GPS tracking</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Backend -->
+                <div class="tech-card card-hover">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 rounded-xl bg-green-100 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-server text-green-600 text-2xl"></i>
+                        </div>
+                        <h3 class="font-bold text-xl text-gray-900 mb-2">Backend</h3>
+                        <p class="text-sm text-green-600 font-semibold">Scalable Infrastructure</p>
+                    </div>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <div>
+                                <span class="font-semibold">Node.js</span> + Express
+                                <span class="text-gray-500 text-xs block">High performance</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <div>
+                                <span class="font-semibold">MongoDB</span> (cache)
+                                <span class="text-gray-500 text-xs block">Off-chain storage</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <div>
+                                <span class="font-semibold">Web3.js</span> / Ethers.js
+                                <span class="text-gray-500 text-xs block">Blockchain bridge</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <div>
+                                <span class="font-semibold">JWT Auth</span> (wallets)
+                                <span class="text-gray-500 text-xs block">Secure login</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <div>
+                                <span class="font-semibold">REST API</span> + GraphQL
+                                <span class="text-gray-500 text-xs block">Flexible queries</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Blockchain & APIs -->
+                <div class="tech-card card-hover">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 rounded-xl bg-purple-100 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-cube text-purple-600 text-2xl"></i>
+                        </div>
+                        <h3 class="font-bold text-xl text-gray-900 mb-2">Blockchain & APIs</h3>
+                        <p class="text-sm text-purple-600 font-semibold">Décentralisé & Connecté</p>
+                    </div>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-purple-500"></i>
+                            <div>
+                                <span class="font-semibold">Ethereum</span> / Polygon
+                                <span class="text-gray-500 text-xs block">Smart contracts</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-purple-500"></i>
+                            <div>
+                                <span class="font-semibold">Solidity</span> contracts
+                                <span class="text-gray-500 text-xs block">Business logic</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-purple-500"></i>
+                            <div>
+                                <span class="font-semibold">IPFS</span> (storage)
+                                <span class="text-gray-500 text-xs block">Photo proofs</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-purple-500"></i>
+                            <div>
+                                <span class="font-semibold">The Graph</span> (indexing)
+                                <span class="text-gray-500 text-xs block">Fast queries</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-purple-500"></i>
+                            <div>
+                                <span class="font-semibold">Satellite API</span>
+                                <span class="text-gray-500 text-xs block">Deforestation check</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. POURQUOI BLOCKCHAIN ? -->
+        <section class="mb-20">
+            <div class="text-center mb-16">
+                <span class="s-badge text-orange-700 bg-orange-50 border border-orange-100">
+                    <i class="fas fa-question-circle"></i> Pourquoi Blockchain ?
+                </span>
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                    Blockchain vs Base de Données Classique
+                </h2>
+                <div class="s-divider"></div>
+                <p class="text-xl text-gray-500 max-w-3xl mx-auto mt-6 leading-relaxed">
+                    Pourquoi choisir la blockchain plutôt qu'une base de données traditionnelle ?<br />
+                    La réponse se trouve dans la confiance et l'immuabilité.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-gradient-to-br from-red-50 to-red-100 border-2 border-red-200 rounded-2xl p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-red-500 flex items-center justify-center">
+                            <i class="fas fa-database text-white text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-xl text-red-900">Base de Données Centralisée</h3>
+                    </div>
+                    <ul class="space-y-4 text-sm text-red-800">
+                        <li class="flex gap-3">
+                            <i class="fas fa-times-circle text-red-600 mt-0.5"></i>
+                            <div>
+                                <span class="font-semibold">Risque de corruption</span>
+                                <p class="text-red-700">Admin peut modifier les données</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-3">
+                            <i class="fas fa-times-circle text-red-600 mt-0.5"></i>
+                            <div>
+                                <span class="font-semibold">Pas de confiance</span>
+                                <p class="text-red-700">Gouvernement peut censurer</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-3">
+                            <i class="fas fa-times-circle text-red-600 mt-0.5"></i>
+                            <div>
+                                <span class="font-semibold">Point unique d'échec</span>
+                                <p class="text-red-700">Serveur hacké = tout compromis</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-3">
+                            <i class="fas fa-times-circle text-red-600 mt-0.5"></i>
+                            <div>
+                                <span class="font-semibold">Coût serveur</span>
+                                <p class="text-red-700">Scaling = infrastructure expensive</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 rounded-2xl p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-green-500 flex items-center justify-center">
+                            <i class="fas fa-cube text-white text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-xl text-green-900">Blockchain (Ethereum/Polygon)</h3>
+                    </div>
+                    <ul class="space-y-4 text-sm text-green-800">
+                        <li class="flex gap-3">
+                            <i class="fas fa-check-circle text-green-600 mt-0.5"></i>
+                            <div>
+                                <span class="font-semibold">Immuable</span>
+                                <p class="text-green-700">Hash cryptographique impossible à modifier</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-3">
+                            <i class="fas fa-check-circle text-green-600 mt-0.5"></i>
+                            <div>
+                                <span class="font-semibold">Décentralisée</span>
+                                <p class="text-green-700">10,000+ validateurs = consensus</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-3">
+                            <i class="fas fa-check-circle text-green-600 mt-0.5"></i>
+                            <div>
+                                <span class="font-semibold">Auditable</span>
+                                <p class="text-green-700">N'importe qui peut lire l'historique</p>
+                            </div>
+                        </li>
+                        <li class="flex gap-3">
+                            <i class="fas fa-check-circle text-green-600 mt-0.5"></i>
+                            <div>
+                                <span class="font-semibold">Peu cher</span>
+                                <p class="text-green-700">Coût opérationnel par transaction minimal</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-12 bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-2xl p-8">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-blue-500 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-bullseye text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-blue-900 text-lg mb-3">Cas d'usage ChainCacao :</h4>
+                        <p class="text-blue-800 text-sm mb-4 leading-relaxed">
+                            Un négociant véreux <strong>NE PEUT PAS</strong> modifier les données après coup. Si Kofi enregistre son lot avec 450kg, 
+                            nul négociant ne peut le changer à 350kg sur la blockchain. La preuve est cryptographique et immuable.
+                        </p>
+                        <p class="text-blue-800 text-sm leading-relaxed">
+                            De plus, l'acheteur européen <strong>FAIT CONFIANCE</strong> à Ethereum (décentralisé) plutôt qu'à une DB 
+                            contrôlée par le gouvernement togolais. C'est la valeur clé de la blockchain pour la conformité EUDR.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. ROADMAP IMPLÉMENTATION -->
+        <section class="mb-20">
+            <div class="text-center mb-16">
+                <span class="s-badge text-indigo-700 bg-indigo-50 border border-indigo-100">
+                    <i class="fas fa-road"></i> Roadmap
+                </span>
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                    Roadmap d'Implémentation
+                </h2>
+                <div class="s-divider"></div>
+                <p class="text-xl text-gray-500 max-w-3xl mx-auto mt-6 leading-relaxed">
+                    Un plan de déploiement en 3 phases pour garantir succès<br />
+                    et adoption au Togo et en Europe.
+                </p>
+            </div>
+            
+            <div class="space-y-6">
+                <!-- Phase 1 -->
+                <div class="bg-white rounded-2xl shadow-lg border-l-4 border-amber-400 overflow-hidden card-hover">
+                    <div class="bg-gradient-to-r from-amber-50 to-orange-50 px-8 py-4">
+                        <h3 class="font-bold text-amber-900 text-lg flex items-center gap-2">
+                            <i class="fas fa-flag"></i>
+                            Phase 1 — Présélection (Maintenant - 1 mois)
+                        </h3>
+                    </div>
+                    <div class="p-8">
+                        <ul class="space-y-3 text-sm text-gray-700">
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-check text-amber-500"></i>
+                                <span>Maquettes UI/UX des 4 profils</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-check text-amber-500"></i>
+                                <span>Schéma architecture blockchain (EUDR + specs)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-check text-amber-500"></i>
+                                <span>Site web vitrine</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-check text-amber-500"></i>
+                                <span>Pitch deck 10 min</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Phase 2 -->
+                <div class="bg-white rounded-2xl shadow-lg border-l-4 border-blue-400 overflow-hidden card-hover">
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 px-8 py-4">
+                        <h3 class="font-bold text-blue-900 text-lg flex items-center gap-2">
+                            <i class="fas fa-code"></i>
+                            Phase 2 — Demi-finale (2-4 mois)
+                        </h3>
+                    </div>
+                    <div class="p-8">
+                        <ul class="space-y-3 text-sm text-gray-700">
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-spinner text-blue-500"></i>
+                                <span>Déployer smart contract sur Sepolia testnet</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-spinner text-blue-500"></i>
+                                <span>Interface web fonctionnelle (CRUD lot + transferts)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-spinner text-blue-500"></i>
+                                <span>Feature vérification QR code → historique blockchain</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-spinner text-blue-500"></i>
+                                <span>App mobile prototype (React Native)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-spinner text-blue-500"></i>
+                                <span>Démo live devant jury (5 acteurs simulés)</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Phase 3 -->
+                <div class="bg-white rounded-2xl shadow-lg border-l-4 border-green-400 overflow-hidden card-hover">
+                    <div class="bg-gradient-to-r from-green-50 to-emerald-50 px-8 py-4">
+                        <h3 class="font-bold text-green-900 text-lg flex items-center gap-2">
+                            <i class="fas fa-rocket"></i>
+                            Phase 3 — Finale (4-6 mois)
+                        </h3>
+                    </div>
+                    <div class="p-8">
+                        <ul class="space-y-3 text-sm text-gray-700">
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-spinner text-green-500"></i>
+                                <span>Déployer sur Ethereum Mainnet / Polygon Mainnet</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-spinner text-green-500"></i>
+                                <span>MVP complet : web + mobile intégrés</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-spinner text-green-500"></i>
+                                <span>Intégration avec API satellite (déforestation checker)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-spinner text-green-500"></i>
+                                <span>Intégration API douane UE (optionnel)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <i class="fas fa-spinner text-green-500"></i>
+                                <span>Documentation technique complète + guide utilisateur</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. CONFORMITÉ EUDR -->
+        <section id="donnees" class="mb-20 reveal">
+            <div class="text-center mb-16">
+                <span class="s-badge text-green-700 bg-green-50 border border-green-100">
+                    <i class="fas fa-check-double"></i> Conformité EUDR
+                </span>
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                    ChainCacao & EUDR 2025
+                </h2>
+                <div class="s-divider"></div>
+                <p class="text-xl text-gray-500 max-w-3xl mx-auto mt-6 leading-relaxed">
+                    Comment notre solution garantit 100% de conformité avec les exigences<br />
+                    européennes anti-déforestation.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                    <div class="bg-gradient-to-r from-gray-100 to-gray-200 px-8 py-4">
+                        <h3 class="font-bold text-gray-900 text-lg flex items-center gap-2">
+                            <i class="fas fa-list-check"></i>
+                            Exigences EUDR
+                        </h3>
+                    </div>
+                    <div class="p-8">
+                        <ul class="space-y-6">
+                            <li class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <span class="text-sm font-bold text-gray-700">1</span>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-900">Géolocalisation GPS</p>
+                                    <p class="text-sm text-gray-600 mt-1">Coordonnées précises de chaque parcelle</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <span class="text-sm font-bold text-gray-700">2</span>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-900">Preuve non-déforestation</p>
+                                    <p class="text-sm text-gray-600 mt-1">Vérification satellite post-2020</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <span class="text-sm font-bold text-gray-700">3</span>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-900">Traçabilité opérateur</p>
+                                    <p class="text-sm text-gray-600 mt-1">Historique complet ferme → UE</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <span class="text-sm font-bold text-gray-700">4</span>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-900">Documentation due diligence</p>
+                                    <p class="text-sm text-gray-600 mt-1">Rapports vérifiables et immuables</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl shadow-lg border-2 border-green-200 overflow-hidden">
+                    <div class="bg-gradient-to-r from-green-100 to-emerald-100 px-8 py-4">
+                        <h3 class="font-bold text-green-900 text-lg flex items-center gap-2">
+                            <i class="fas fa-shield-alt"></i>
+                            Solution ChainCacao
+                        </h3>
+                    </div>
+                    <div class="p-8">
+                        <ul class="space-y-6">
+                            <li class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i class="fas fa-check text-white text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-green-900">GPS enregistré par agriculteur</p>
+                                    <p class="text-sm text-green-800 mt-1">Sur blockchain avec timestamp immuable</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i class="fas fa-check text-white text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-green-900">API Satellite vérifie zone</p>
+                                    <p class="text-sm text-green-800 mt-1">Détection déforestation post-2020</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i class="fas fa-check text-white text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-green-900">Historique immuable</p>
+                                    <p class="text-sm text-green-800 mt-1">Ferme → coopérative → certificateur → UE</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <i class="fas fa-check text-white text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-green-900">Signatures numériques</p>
+                                    <p class="text-sm text-green-800 mt-1">Preuve légale de certification</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl p-8">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-chart-line text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-amber-900 text-lg mb-3">Impact concret :</h4>
+                        <p class="text-amber-800 text-sm leading-relaxed">
+                            Le Togo peut maintenant exporter vers l'UE sans peur de refus douane.
+                            Les agriculteurs accèdent aux marchés premium (Fairtrade, Bio, Rainforest Alliance). 
+                            Les fraudes sur pesées deviennent détectables et punissables.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CLOSING SECTION -->
+        <section class="mb-20">
+            <div class="bg-gradient-to-r from-gray-900 to-gray-800 text-white rounded-2xl overflow-hidden">
+                <div class="blob w-80 h-80 -top-10 -right-10" style="background: var(--gold); opacity: 0.08"></div>
+                <div class="relative z-10 p-12 text-center">
+                    <div class="mb-8">
+                        <div class="w-20 h-20 rounded-2xl bg-amber-500 flex items-center justify-center mx-auto mb-6 float-animation">
+                            <i class="fas fa-link text-white text-3xl"></i>
+                        </div>
+                        <h2 class="text-3xl lg:text-4xl font-bold mb-4">
+                            <i class="fas fa-link text-amber-200 text-sm"></i> ChainCacao : La Blockchain pour les Agriculteurs Togolais
+                        </h2>
+                        <p class="text-xl text-white/80 mb-8 max-w-3xl mx-auto leading-relaxed">
+                            Transparence • Immuabilité • Conformité EUDR • Revenus augmentés de 40+ M USD/an
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6">
+                            <div class="text-4xl font-bold mb-2" style="color: var(--gold-light)">40k+</div>
+                            <p class="text-sm text-white/70">Familles impactées</p>
+                        </div>
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6">
+                            <div class="text-4xl font-bold mb-2" style="color: var(--gold-light)">30–40M</div>
+                            <p class="text-sm text-white/70">USD fraude réduite/an</p>
+                        </div>
+                        <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6">
+                            <div class="text-4xl font-bold mb-2" style="color: var(--gold-light)">100%</div>
+                            <p class="text-sm text-white/70">EUDR conforme</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-4 justify-center">
+                        <a href="ChainCacao_Site_Vitrine.html" class="btn-primary bg-white text-gray-900 hover:bg-gray-100">
+                            <i class="fas fa-home"></i>
+                            Retour à l'accueil
+                        </a>
+                        <a href="../docs/ChainCacao_Documentation_Probleme.pdf" download="ChainCacao_Documentation_TG-06">
+                            <button class="btn-secondary border-white text-white hover:bg-white hover:text-gray-900">
+                                <i class="fas fa-download"></i>
+                                Télécharger la documentation
+                            </button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ═══ FOOTER ═══ -->
+    
+
+    <div class="h-12"></div>
+
+
+    <script>
+        // ── Section nav active link ──
+        const secLinks = document.querySelectorAll('.sec-nav a');
+        const secSections = document.querySelectorAll('section[id]');
+        window.addEventListener('scroll', () => {
+            let cur = '';
+            secSections.forEach(s => { if (pageYOffset >= s.offsetTop - 120) cur = s.id; });
+            secLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+        });
+        // ── Scroll reveal ──
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }});
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    </script>
+    <script src="nav.js"></script>
+</body>
+</html>

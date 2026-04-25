@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChainCacao — Traçabilité Blockchain pour le Cacao Togolais</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap");
+
+        * {
+            font-family: "Inter", sans-serif;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: "Poppins", sans-serif;
+        }
+
+        :root {
+            --gold: #c8922a;
+            --gold-light: #e8b86d;
+            --gold-dark: #a67620;
+            --dark: #111827;
+        }
+
+        /* ── Animations ── */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes blob {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(30px, -50px) scale(1.1);
+            }
+
+            66% {
+                transform: translate(-20px, 20px) scale(0.9);
+            }
+        }
+
+        .anim-up {
+            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        .anim-delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .anim-delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .anim-delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        .anim-delay-4 {
+            animation-delay: 0.4s;
+        }
+
+        /* ── Hero gradient ── */
+        .gradient-hero {
+            background: linear-gradient(135deg,
+                    #1a1a2e 0%,
+                    #2d1b00 50%,
+                    #1f2937 100%);
+        }
+
+        /* ── Blob ── */
+        .blob {
+            position: absolute;
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            opacity: 0.07;
+            animation: blob 8s infinite;
+            pointer-events: none;
+        }
+
+        /* ── Cards ── */
+        .card-hover {
+            transition:
+                transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+                border-color 0.3s;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px -10px rgba(200, 146, 42, 0.18);
+        }
+
+        /* ── Buttons ── */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 26px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            background: var(--gold);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition:
+                background 0.25s,
+                transform 0.25s,
+                box-shadow 0.25s;
+        }
+
+        .btn-primary:hover {
+            background: var(--gold-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(200, 146, 42, 0.35);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 26px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            background: transparent;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            cursor: pointer;
+            text-decoration: none;
+            transition:
+                background 0.25s,
+                color 0.25s;
+        }
+
+        .btn-secondary:hover {
+            background: var(--gold);
+            color: #fff;
+        }
+
+        /* ── Stats ── */
+        .stat-box {
+            padding: 28px 20px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            transition:
+                background 0.25s,
+                border-color 0.25s;
+        }
+
+        .stat-box:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(232, 184, 109, 0.4);
+        }
+
+        .stat-number {
+            font-family: "Poppins", sans-serif;
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: var(--gold-light);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+        }
+
+        /* ── Timeline ── */
+        .tl-item {
+            position: relative;
+            padding-left: 48px;
+            margin-bottom: 32px;
+        }
+
+        .tl-item::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 22px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--gold);
+            border: 3px solid #f9fafb;
+            box-shadow: 0 0 0 3px var(--gold);
+        }
+
+        .tl-item:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            left: 8px;
+            top: 40px;
+            width: 2px;
+            height: calc(100% + 0px);
+            background: linear-gradient(to bottom, var(--gold), transparent);
+            opacity: 0.35;
+        }
+
+        /* ── Section badge ── */
+        .s-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            border-radius: 100px;
+            margin-bottom: 18px;
+        }
+
+        /* ── Divider ── */
+        .s-divider {
+            width: 52px;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--gold);
+            margin: 14px auto 0;
+        }
+
+        /* ── Feature card ── */
+        .f-card {
+            background: #fff;
+            padding: 36px 28px;
+            border-radius: 16px;
+            border: 1px solid #f0f0f0;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .f-card:hover {
+            border-color: var(--gold-light);
+        }
+
+        /* ── Icon box ── */
+        .icon-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 1.35rem;
+        }
+
+        /* ── Step card ── */
+        .step-card {
+            background: #fff;
+            padding: 32px 24px;
+            border-radius: 16px;
+            border: 1px solid #f0f0f0;
+            transition:
+                border-color 0.3s,
+                box-shadow 0.3s;
+        }
+
+        .step-card:hover {
+            border-color: var(--gold);
+            box-shadow: 0 12px 30px -8px rgba(200, 146, 42, 0.15);
+        }
+
+        /* ── Partner card ── */
+        .p-card {
+            background: #fff;
+            padding: 24px 16px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            text-align: center;
+            transition:
+                border-color 0.3s,
+                box-shadow 0.3s;
+        }
+
+        .p-card:hover {
+            border-color: var(--gold-light);
+            box-shadow: 0 4px 14px rgba(200, 146, 42, 0.1);
+        }
+
+
+        /* ── Scroll reveal (Intersection Observer) ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(32px);
+            transition: opacity 0.7s cubic-bezier(0.2,0.8,0.2,1), transform 0.7s cubic-bezier(0.2,0.8,0.2,1);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* ── EUDR badge strip ── */
+        .eudr-strip {
+            background: linear-gradient(90deg, #064e3b, #065f46, #047857);
+            color: #fff;
+            padding: 10px 0;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        /* ── Stat counter animation ── */
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .stat-number { animation: countUp 0.6s ease forwards; }
+
+        /* ── QR preview card ── */
+        .qr-card {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            border: 1px solid rgba(200,146,42,0.2);
+            border-radius: 20px;
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+        .qr-card::before {
+            content: "";
+            position: absolute;
+            top: -40px; right: -40px;
+            width: 150px; height: 150px;
+            background: rgba(200,146,42,0.08);
+            border-radius: 50%;
+        }
+
+        /* ── Testimonial ── */
+        .testimonial {
+            background: #fff;
+            border-left: 4px solid var(--gold);
+            border-radius: 0 16px 16px 0;
+            padding: 28px 32px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        /* ── Step number ── */
+        .step-num {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+        }
+
+        /* ── Pillar card dark ── */
+        .pillar-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 28px;
+            transition: background 0.3s, border-color 0.3s, transform 0.3s;
+        }
+        .pillar-card:hover {
+            background: rgba(255,255,255,0.09);
+            border-color: rgba(200,146,42,0.3);
+            transform: translateY(-4px);
+        }
+
+        /* ── Timeline dot color ── */
+        .tl-item::before { background: var(--gold); }
+
+        /* ── Team card ── */
+        .team-card {
+            background: #fff;
+            border: 1px solid #f0f0f0;
+            border-radius: 20px;
+            padding: 28px 20px;
+            text-align: center;
+            transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+        }
+        .team-card:hover {
+            border-color: var(--gold-light);
+            box-shadow: 0 16px 40px -12px rgba(200,146,42,0.2);
+            transform: translateY(-6px);
+        }
+
+        /* ── CTA section gradient ── */
+        .gradient-cta {
+            background: linear-gradient(135deg, #111827 0%, #1c1410 50%, #111827 100%);
+        }
+
+        /* ── Nav link ── */
+        .nav-link {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #6b7280;
+            transition: color 0.2s;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: #111827;
+        }
+
+        .nav-link.active {
+            color: var(--gold);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body class="bg-white antialiased" data-page="home">
+
+    <!-- ═══ EUDR STRIP ═══ -->
+    <div class="eudr-strip" role="banner" aria-label="Conformité réglementaire">
+        <i class="fas fa-shield-alt mr-2"></i>
+        Conformité EUDR 2025 · Règlement européen anti-déforestation · ChainCacao est 100% conforme
+        <i class="fas fa-check-circle ml-2 text-green-300"></i>
+    </div>
+
+    <!-- ═══ HERO ═══ -->
+    <section class="gradient-hero text-white relative overflow-hidden pt-24 pb-36">
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1606312619070-d48b8c9cb0f4?w=1600&q=80"
+                alt="Chocolate industry" class="w-full h-full object-cover blur-sm">
+            <div class="absolute inset-0 bg-black/50"></div>
+        </div>
+        <div class="blob w-[520px] h-[520px] top-0 -right-40" style="background: #c8922a"></div>
+        <div class="blob w-72 h-72 bottom-0 -left-24" style="background: #fff; animation-delay: 3s"></div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <!-- Left -->
+                <div>
+                    <div
+                        class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/20 rounded-full text-sm font-semibold mb-8 anim-up">
+                        <i class="fas fa-map-marker-alt text-amber-300 text-xs"></i>
+                        Togo &middot; Miabé Hackathon 2026 🇹🇬
+                    </div>
+                    <h1 class="text-5xl lg:text-6xl font-bold leading-tight mb-6 anim-up anim-delay-1">
+                        Rendre le café &amp; cacao<br />
+                        <span style="color: var(--gold-light)">transparent</span>
+                    </h1>
+                    <p class="text-lg text-white/75 mb-10 max-w-lg leading-relaxed anim-up anim-delay-2">
+                        La blockchain pour tracer chaque sac de cacao du Togo jusqu'à
+                        l'Europe.<br />
+                        Transparence &bull; Immuabilité &bull; Revenus augmentés.
+                    </p>
+                    <div class="flex flex-wrap gap-4 anim-up anim-delay-3">
+                        <a href="uml-merise.html">
+                            <button class="btn-primary bg-white text-gray-900 hover:bg-gray-100">
+                                Voir la modélisation
+                                <i class="fas fa-arrow-right text-xs"></i>
+                            </button>
+                        </a>
+                        <a target="_blank"
+                            href="https://www.figma.com/design/U1z3LoPSr4lH6mRWDw6Hgi/Sans-titre?node-id=487-284&t=fcd8H2XX7HGrY790-1"
+                            class="btn-secondary" style="border-color: rgba(255, 255, 255, 0.35); color: #fff">
+                            <i class="fas fa-desktop text-xs"></i>
+                            Voir les maquettes
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Stats right -->
+                <div class="grid grid-cols-2 gap-4 anim-up anim-delay-2">
+                    <div class="stat-box text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-users" style="color: var(--gold-light); font-size: 1.2rem"></i>
+                        </div>
+                        <div class="stat-number">40K+</div>
+                        <div class="stat-label">Familles impactées</div>
+                    </div>
+                    <div class="stat-box text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-shield-alt" style="color: var(--gold-light); font-size: 1.2rem"></i>
+                        </div>
+                        <div class="stat-number">30–40M</div>
+                        <div class="stat-label">USD fraude réduite/an</div>
+                    </div>
+                    <div class="stat-box text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-check-double" style="color: var(--gold-light); font-size: 1.2rem"></i>
+                        </div>
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">EUDR Conforme</div>
+                    </div>
+                    <div class="stat-box text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-sitemap" style="color: var(--gold-light); font-size: 1.2rem"></i>
+                        </div>
+                        <div class="stat-number">4</div>
+                        <div class="stat-label">Acteurs tracés</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ PROBLÈME ═══ -->
+    <section id="probleme" class="py-28 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20">
+                <span class="s-badge text-yellow-700 bg-yellow-50 border border-yellow-100">
+                    <i class="fas fa-exclamation-triangle"></i> Le Problème
+                </span>
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                    40 000 familles togolaises sans traçabilité
+                </h2>
+                <div class="s-divider"></div>
+                <p class="text-xl text-gray-500 max-w-2xl mx-auto mt-6 leading-relaxed">
+                    Entre la ferme et le port, un sac passe par 4 à 6 mains. Aucune
+                    preuve. Aucun contrôle.<br />
+                    Résultat : fraudeurs gagnants, agriculteurs perdants.
+                </p>
+            </div>
+
+            <!-- Problem cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 reveal">
+                <div class="f-card card-hover">
+                    <div class="icon-box bg-yellow-50">
+                        <i class="fas fa-eye-slash text-yellow-600"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">Opacité totale</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">
+                        L'agriculteur ne sait pas ce que son cacao rapporte vraiment à
+                        l'exportation.
+                    </p>
+                </div>
+                <div class="f-card card-hover">
+                    <div class="icon-box bg-red-50">
+                        <i class="fas fa-exclamation-circle text-red-500"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">
+                        Fraudes massives
+                    </h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">
+                        30–40 M USD de pertes annuelles sur fausses pesées, qualité et
+                        origines falsifiées.
+                    </p>
+                </div>
+                <div class="f-card card-hover">
+                    <div class="icon-box bg-orange-50">
+                        <i class="fas fa-ban text-orange-500"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">
+                        Exclusion premium
+                    </h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">
+                        Sans traçabilité = pas de certification Bio, Fairtrade, Rainforest
+                        Alliance.
+                    </p>
+                </div>
+                <div class="f-card card-hover">
+                    <div class="icon-box bg-blue-50">
+                        <i class="fas fa-globe-europe text-blue-600"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">
+                        Danger EUDR 2025
+                    </h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">
+                        L'UE exige traçabilité GPS. Sans ça = refus à la douane, perte
+                        d'accès au marché.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Quote -->
+            <div class="bg-white border-l-4 p-8 rounded-xl shadow-sm" style="border-color: var(--gold)">
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center flex-shrink-0 mt-1">
+                        <i class="fas fa-quote-left text-amber-500 text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-lg text-gray-700 italic mb-4 leading-relaxed">
+                            "Je produis du bon cacao, mais le négociant me dit que c'est
+                            classique. Je reçois 800€ pour ce qui en vaut 1 400€. Pas de
+                            preuve, rien."
+                        </p>
+                        <p class="text-sm font-semibold text-gray-600">
+                            <i class="fas fa-map-marker-alt text-amber-500 mr-1"></i>
+                            Kofi Mensah, agriculteur à Atakpamé, Togo
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ SOLUTION ═══ -->
+    <section id="solution" class="py-28 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20">
+                <span class="s-badge text-green-700 bg-green-50 border border-green-100">
+                    <i class="fas fa-check-circle"></i> La Solution
+                </span>
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                    La blockchain pour chaque sac de cacao
+                </h2>
+                <div class="s-divider"></div>
+                <p class="text-xl text-gray-500 max-w-2xl mx-auto mt-6 leading-relaxed">
+                    ChainCacao : plateforme simple, mobile-first, hors-ligne capable.<br />
+                    Transparence garantie. Immuabilité cryptographique.
+                </p>
+            </div>
+
+            <!-- 4 étapes -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+                <div class="step-card card-hover">
+                    <div class="step-num">01</div>
+                    <div class="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center mb-4">
+                        <i class="fas fa-tractor text-green-600 text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-900 mb-2">Agriculteur</h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">
+                        Enregistre son lot : GPS, poids, espèce, date
+                    </p>
+                </div>
+                <div class="step-card card-hover">
+                    <div class="step-num">02</div>
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center mb-4">
+                        <i class="fas fa-building text-blue-600 text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-900 mb-2">Coopérative</h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">
+                        Agrège lots, teste qualité, certifie Bio/Fairtrade
+                    </p>
+                </div>
+                <div class="step-card card-hover">
+                    <div class="step-num">03</div>
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center mb-4">
+                        <i class="fas fa-stamp text-purple-600 text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-900 mb-2">Certificateur</h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">
+                        Audit terrain, vérification déforestation, signature
+                    </p>
+                </div>
+                <div class="step-card card-hover">
+                    <div class="step-num">04</div>
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center mb-4">
+                        <i class="fas fa-ship text-amber-600 text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-900 mb-2">Exportateur</h3>
+                    <p class="text-sm text-gray-500 leading-relaxed">
+                        Génère certificat EUDR, QR code, expédie vers UE
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3 piliers -->
+            <div class="relative rounded-2xl overflow-hidden"
+                style="background: linear-gradient(135deg, #111827, #1f2937)">
+                <div class="blob w-80 h-80 -top-10 -right-10" style="background: var(--gold); opacity: 0.08"></div>
+                <div class="relative z-10 p-12">
+                    <h3 class="text-2xl font-bold text-white mb-10">
+                        3 piliers technologiques
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div
+                            class="pillar-card">
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center mb-5">
+                                <i class="fas fa-link text-amber-400 text-lg"></i>
+                            </div>
+                            <h4 class="font-bold text-white mb-3">Immuabilité</h4>
+                            <p class="text-gray-400 text-sm leading-relaxed">
+                                Une fois enregistré sur blockchain, aucun sac ne peut être
+                                falsifié rétroactivement. Hash cryptographique = preuve
+                                absolue.
+                            </p>
+                        </div>
+                        <div
+                            class="pillar-card">
+                            <div class="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center mb-5">
+                                <i class="fas fa-lock-open text-green-400 text-lg"></i>
+                            </div>
+                            <h4 class="font-bold text-white mb-3">Transparence</h4>
+                            <p class="text-gray-400 text-sm leading-relaxed">
+                                N'importe qui (agriculteur, acheteur européen) peut lire
+                                l'historique complet d'un lot via un QR code.
+                            </p>
+                        </div>
+                        <div
+                            class="pillar-card">
+                            <div class="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center mb-5">
+                                <i class="fas fa-handshake text-blue-400 text-lg"></i>
+                            </div>
+                            <h4 class="font-bold text-white mb-3">Décentralisation</h4>
+                            <p class="text-gray-400 text-sm leading-relaxed">
+                                Pas de serveur central contrôlé par un gouvernement =
+                                confiance accrue pour les acheteurs UE, conformité EUDR.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ IMPACT ═══ -->
+    <section id="impact" class="py-28 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20">
+                <span class="s-badge text-blue-700 bg-blue-50 border border-blue-100">
+                    <i class="fas fa-chart-line"></i> L'Impact
+                </span>
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                    Changement mesurable en 18 mois
+                </h2>
+                <div class="s-divider"></div>
+            </div>
+
+            <div class="max-w-3xl mx-auto">
+                <div class="tl-item">
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                        <div class="flex flex-wrap items-center gap-3 mb-3">
+                            <span class="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-full">Mois
+                                0–3</span>
+                            <h4 class="font-bold text-gray-900">
+                                Pilote dans la région de Kara
+                            </h4>
+                        </div>
+                        <p class="text-gray-500 text-sm">
+                            500 agriculteurs, 50 lots, 1ère certification Fairtrade
+                            blockchain
+                        </p>
+                    </div>
+                </div>
+
+                <div class="tl-item">
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                        <div class="flex flex-wrap items-center gap-3 mb-3">
+                            <span class="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-full">Mois
+                                3–9</span>
+                            <h4 class="font-bold text-gray-900">Scaling dans 3 régions</h4>
+                        </div>
+                        <p class="text-gray-500 text-sm">
+                            5 000 agriculteurs, 500 lots/mois, intégration API douane UE
+                        </p>
+                    </div>
+                </div>
+
+                <div class="tl-item">
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                        <div class="flex flex-wrap items-center gap-3 mb-3">
+                            <span class="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-full">Mois
+                                9–18</span>
+                            <h4 class="font-bold text-gray-900">Adoption nationale</h4>
+                        </div>
+                        <p class="text-gray-500 text-sm">
+                            40 000 agriculteurs, 2 000 lots/mois, 100% EUDR compliant
+                        </p>
+                    </div>
+                </div>
+
+                <div class="tl-item">
+                    <div class="rounded-xl p-7 border border-amber-200"
+                        style="background: linear-gradient(to right, #fffbeb, #fefce8)">
+                        <div class="flex flex-wrap items-center gap-3 mb-5">
+                            <span class="text-xs font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-full">Résultats
+                                estimés</span>
+                            <h4 class="font-bold text-gray-900">Impact à 18 mois</h4>
+                        </div>
+                        <ul class="space-y-3">
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-check-circle text-green-500 mt-0.5 flex-shrink-0"></i>
+                                <span class="text-gray-700 text-sm"><strong>+30–40 M USD</strong> : réduction fraudes
+                                    détectables</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-check-circle text-green-500 mt-0.5 flex-shrink-0"></i>
+                                <span class="text-gray-700 text-sm"><strong>+40% revenus</strong> : accès markets
+                                    premium pour
+                                    80% participants</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-check-circle text-green-500 mt-0.5 flex-shrink-0"></i>
+                                <span class="text-gray-700 text-sm"><strong>Zéro refus douane UE</strong> : EUDR 100%
+                                    conforme</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-check-circle text-green-500 mt-0.5 flex-shrink-0"></i>
+                                <span class="text-gray-700 text-sm"><strong>40 000 familles</strong> : revenus stables,
+                                    école
+                                    pour enfants</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ ÉQUIPE ═══ -->
+    <section id="equipe" class="py-28 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20">
+                <span class="s-badge text-purple-700 bg-purple-50 border border-purple-100">
+                    <i class="fas fa-users"></i> L'Équipe
+                </span>
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                    Shadow Garden <br> TG-16
+                </h2>
+                <div class="s-divider"></div>
+                <p class="text-xl text-gray-500 max-w-2xl mx-auto mt-6">
+                    Développeurs, designers, agriculteurs.<br />
+                    Diversité &amp; passion pour l'impact.
+                </p>
+            </div>
+
+           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-14">
+    
+    <div class="team-card">
+        <div class="relative w-32 h-32 mb-5">
+            <div class="absolute inset-0 rounded-full border-2 border-green-500 scale-110 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <img src="https://api.dicebear.com/7.x/initials/svg?seed=DS&backgroundColor=10b981&textColor=ffffff&radius=50" 
+                 class="w-full h-full rounded-full object-cover shadow-md bg-gray-100" 
+                 alt="Dzogoedzikpe S. Folikpo-Awute">
+        </div>
+        <h4 class="font-bold text-gray-900 mb-1 text-center">Dzogoedzikpe S. Folikpo-Awute</h4>
+        <p class="text-sm font-semibold text-green-600 mb-2">Operations</p>
+        <p class="text-xs text-gray-400 text-center uppercase tracking-wide">ESA &bull; Chef d'Équipe</p>
+    </div>
+
+    <div class="team-card">
+        <div class="relative w-32 h-32 mb-5">
+            <div class="absolute inset-0 rounded-full border-2 border-yellow-500 scale-110 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <img src="https://api.dicebear.com/7.x/initials/svg?seed=GE&backgroundColor=c8922a&textColor=ffffff&radius=50" 
+                 class="w-full h-full rounded-full object-cover shadow-md bg-gray-100" 
+                 alt="Godwin Edoh Bedi">
+        </div>
+        <h4 class="font-bold text-gray-900 mb-1 text-center">Godwin Edoh Bedi</h4>
+        <p class="text-sm font-semibold text-yellow-600 mb-2">Lead Developer</p>
+        <p class="text-xs text-gray-400 text-center uppercase tracking-wide">EPL &bull; Blockchain Architecture</p>
+    </div>
+
+    <div class="team-card">
+        <div class="relative w-32 h-32 mb-5">
+            <div class="absolute inset-0 rounded-full border-2 border-blue-500 scale-110 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <img src="https://api.dicebear.com/7.x/initials/svg?seed=BK&backgroundColor=3b82f6&textColor=ffffff&radius=50" 
+                 class="w-full h-full rounded-full object-cover shadow-md bg-gray-100" 
+                 alt="Bikala Kouyom">
+        </div>
+        <h4 class="font-bold text-gray-900 mb-1 text-center">Bikala Kouyom</h4>
+        <p class="text-sm font-semibold text-blue-600 mb-2">UI/UX Designer</p>
+        <p class="text-xs text-gray-400 text-center uppercase tracking-wide">LBS &bull; Mobile-First Design</p>
+    </div>
+
+    <div class="team-card">
+        <div class="relative w-32 h-32 mb-5">
+            <div class="absolute inset-0 rounded-full border-2 border-purple-500 scale-110 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <img src="https://api.dicebear.com/7.x/initials/svg?seed=AQ&backgroundColor=8b5cf6&textColor=ffffff&radius=50" 
+                 class="w-full h-full rounded-full object-cover shadow-md bg-gray-100" 
+                 alt="Abla Anne-Marie Quenum">
+        </div>
+        <h4 class="font-bold text-gray-900 mb-1 text-center">Abla Anne-Marie Quenum</h4>
+        <p class="text-sm font-semibold text-purple-600 mb-2">Product Manager</p>
+        <p class="text-xs text-gray-400 text-center uppercase tracking-wide">IAI Togo &bull; Market Research</p>
+    </div>
+
+</div>
+
+            <!-- Partners -->
+            <div class="bg-gray-50 p-10 rounded-2xl border border-gray-100" hidden>
+                <h3 class="font-bold text-gray-900 mb-8 text-center">
+                    Soutien &amp; Partenariats
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="p-card">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-school text-indigo-600 text-lg"></i>
+                        </div>
+                        <p class="font-bold text-gray-800 text-sm mb-1">IAI Togo</p>
+                        <p class="text-xs text-gray-400">Incubation</p>
+                    </div>
+                    <div class="p-card">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-graduation-cap text-blue-600 text-lg"></i>
+                        </div>
+                        <p class="font-bold text-gray-800 text-sm mb-1">
+                            Lomé Business School
+                        </p>
+                        <p class="text-xs text-gray-400">Business model</p>
+                    </div>
+                    <div class="p-card">
+                        <div class="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-leaf text-green-600 text-lg"></i>
+                        </div>
+                        <p class="font-bold text-gray-800 text-sm mb-1">ESA</p>
+                        <p class="text-xs text-gray-400">Agriculture expertise</p>
+                    </div>
+                    <div class="p-card">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-link text-amber-600 text-lg"></i>
+                        </div>
+                        <p class="font-bold text-gray-800 text-sm mb-1">Miabé</p>
+                        <p class="text-xs text-gray-400">Hackathon support</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ CTA FINAL ═══ -->
+    <section class="py-28 gradient-cta text-white relative overflow-hidden">
+        <div class="blob w-[520px] h-[520px] -top-20 -right-20" style="background: var(--gold); opacity: 0.1"></div>
+        <div class="blob w-72 h-72 bottom-0 -left-10"
+            style="background: var(--gold); opacity: 0.06; animation-delay: 4s"></div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10 text-center">
+            <div
+                class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/15 rounded-full text-sm font-semibold mb-8">
+                <i class="fas fa-rocket text-amber-400 text-xs"></i>
+                Join us
+            </div>
+            <h2 class="text-5xl font-bold mb-6 leading-tight">
+                Rejoignez le mouvement<br />
+            </h2>
+            <p class="text-xl text-gray-400 mb-14 max-w-2xl mx-auto leading-relaxed">
+                ChainCacao : transparent, immuable, conforme EUDR.<br />
+                Pour l'agriculture au togo.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="https://www.figma.com/design/U1z3LoPSr4lH6mRWDw6Hgi/Sans-titre?node-id=487-284&t=fcd8H2XX7HGrY790-1" target="_blank">
+                    <span class="btn-primary" style="background:#fff;color:#111827;">
+                        <i class="fas fa-desktop" style="color:#c8922a;"></i>
+                        Voir les maquettes UI/UX
+                    </span>
+                </a>
+                <a href="architecture.html" class="btn-primary" style="background: var(--gold)">
+                        <i class="fas fa-book-open"></i>
+                        Architecture blockchain
+                    </a>
+                <a href="mailto:info@chaincacao.tg" class="btn-secondary"
+                    style="border-color: rgba(255, 255, 255, 0.3); color: #fff">
+                    <i class="fas fa-envelope"></i>
+                    Nous contacter
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ FOOTER ═══ -->
+    
+
+    <!-- ═══ SCRIPTS ═══ -->
+
+    <script>
+        // ── Intersection Observer pour scroll-reveal ──
+        const revealEls = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                    observer.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.12 });
+        revealEls.forEach(el => observer.observe(el));
+
+        // ── Smooth scroll anchor ──
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', e => {
+                const t = document.querySelector(a.getAttribute('href'));
+                if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            });
+        });
+    </script>
+
+    <script src="nav.js"></script>
+</body>
+
+</html>
