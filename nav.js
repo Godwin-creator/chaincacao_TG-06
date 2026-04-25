@@ -134,7 +134,7 @@
           Conformité EUDR 2025 · 40 000 familles · Impact réel.
         </p>
         <div class="flex gap-3 mt-5">
-          <a href="https://github.com/Godwin-creator/chaincacao_TG-06" target="_blank" rel="noopener"
+          <a href="https://github.com/Godwin-creator/chaincacao_TG-16" target="_blank" rel="noopener"
              class="w-9 h-9 rounded-lg flex items-center justify-center bg-gray-900 text-white hover:bg-gray-700 transition-colors"
              aria-label="GitHub">
             <i class="fab fa-github text-sm"></i>
@@ -164,7 +164,7 @@
             <i class="fas fa-map-marker-alt text-xs" style="color:#c8922a"></i>Lomé, Togo
           </li>
           <li class="flex items-center gap-2">
-            <i class="fas fa-users text-xs" style="color:#c8922a"></i>@ChainCacao_TG-06
+            <i class="fas fa-users text-xs" style="color:#c8922a"></i>@ChainCacao_TG-16
           </li>
           <li class="flex items-center gap-2">
             <i class="fas fa-trophy text-xs" style="color:#c8922a"></i>Miabé Hackathon 2026

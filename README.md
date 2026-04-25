@@ -9,14 +9,14 @@
 
 ## 🌐 Site en ligne
 
-👉 **[https://godwin-creator.github.io/chaincacao_TG-06](https://godwin-creator.github.io/chaincacao_TG-06)**
+👉 **[https://godwin-creator.github.io/chaincacao_TG-16](https://godwin-creator.github.io/chaincacao_TG-16)**
 
 ---
 
 ## 📁 Structure du projet
 
 ```
-chaincacao_TG-06/
+chaincacao_TG-16/
 ├── index.html            ← Site vitrine (page d'accueil)
 ├── architecture.html     ← Architecture blockchain technique
 ├── maquettes.html        ← Maquettes UI/UX des 4 profils
