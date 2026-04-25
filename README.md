@@ -1,4 +1,4 @@
-# ⛓️ ChainCacao — Traçabilité Blockchain Café-Cacao au Togo
+# 🇹🇬ChainCacao — Traçabilité Blockchain Café-Cacao au Togo
 
 **Miabé Hackathon 2026 · Équipe Shadow Garden · TG-16**
 
@@ -7,7 +7,7 @@
 
 ---
 
-## 🌐 Site en ligne
+## Site en ligne
 
 👉 **[https://godwin-creator.github.io/chaincacao_TG-16](https://godwin-creator.github.io/chaincacao_TG-16)**
 
@@ -27,7 +27,7 @@ chaincacao_TG-16/
 
 ---
 
-## 👥 Équipe TG-16
+## Équipe TG-16
 
 | Membre | École | Rôle |
 |---|---|---|
@@ -40,20 +40,20 @@ chaincacao_TG-16/
 
 ## 🔗 Liens utiles
 
-- 🎨 **Figma** : [Maquettes UI/UX](https://www.figma.com/design/U1z3LoPSr4lH6mRWDw6Hgi/Sans-titre?node-id=487-284&t=fcd8H2XX7HGrY790-1)
-- 🏆 **Hackathon** : [Miabé Hackathon 2026](https://miabehackathon.com)
+- **Figma** : [Maquettes UI/UX](https://www.figma.com/design/U1z3LoPSr4lH6mRWDw6Hgi/Sans-titre?node-id=487-284&t=fcd8H2XX7HGrY790-1)
+- **Hackathon** : [Miabé Hackathon 2026](https://miabehackathon.com)
 
 ---
 
-## 🚀 Problème résolu
+## Problème résolu
 
 Sans traçabilité, le Togo perd **30–40 M USD/an** en fraudes sur les pesées et risque de perdre l'accès au marché européen avec l'**EUDR 2025**.
 
 ChainCacao enregistre chaque lot de cacao sur blockchain :
-- 📍 GPS immuable dès la ferme
-- ✅ Certifications Bio / Fairtrade vérifiables
-- 🛂 Preuve EUDR générée automatiquement
-- 📱 QR code scannable par les acheteurs européens
+- GPS immuable dès la ferme
+- Certifications Bio / Fairtrade vérifiables
+- Preuve EUDR générée automatiquement
+- QR code scannable par les acheteurs européens
 
 ---
 
