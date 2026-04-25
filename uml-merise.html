@@ -13,11 +13,12 @@
         h1,h2,h3,h4 { font-family:'Poppins',sans-serif; }
 
         /* Hero */
-        .page-hero { background:linear-gradient(135deg,#1a1a2e 0%,#2d1b00 50%,#1f2937 100%);
+        .page-hero {
+            background: linear-gradient(135deg, rgba(26,26,46,0.84) 0%, rgba(45,27,0,0.6) 50%, rgba(31,41,55,0.84) 100%),
+                url('img/Theobroma Cacao.jpeg') center/cover no-repeat;
             padding:64px 24px 52px; color:white; position:relative; overflow:hidden; }
         .page-hero::before { content:""; position:absolute; inset:0;
-            background:url('https://images.unsplash.com/photo-1606312619070-d48b8c9cb0f4?w=1200&q=50') center/cover;
-            opacity:.1; }
+            background:rgba(0,0,0,0.26); pointer-events:none; }
 
         /* Tabs */
         .tab-bar { position:sticky; top:68px; z-index:40;
